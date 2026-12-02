@@ -46,6 +46,7 @@ function openQuestEditor(type, editId = null) {
   const existing = editId ? state.tasks.find(t => t.id === editId) : null;
   document.getElementById('qe-input').value = existing ? existing.title : '';
   document.getElementById('quest-editor-sheet').classList.remove('hidden');
+  if (typeof resetQuestEditorHelperState === 'function') resetQuestEditorHelperState(existing);
   if (typeof renderQuestMemorySuggestions === 'function') renderQuestMemorySuggestions();
   setTimeout(() => document.getElementById('qe-input').focus(), 100);
 }
@@ -54,54 +55,205 @@ function saveQuestEditor(e) {
   e.preventDefault();
   const title = document.getElementById('qe-input').value.trim();
   if (!title) return;
+  const cat = typeof qeSelectedCategory !== 'undefined' ? qeSelectedCategory : 'general';
+
+  if (typeof validateQuestInput === 'function') {
+    const check = validateQuestInput(title, cat);
+    if (check.level === 'error') {
+      showToast(check.msg, 'danger');
+      if (typeof updateQuestHelperUI === 'function') updateQuestHelperUI();
+      return;
+    }
+    if (check.level === 'mismatch' && !qeAllowMismatchOnce) {
+      showToast('⚠️ หมวดหมู่ไม่ตรงกับชื่อเควสต์ กรุณาเปลี่ยนหมวดหรือกดยืนยันก่อน', 'danger');
+      if (typeof updateQuestHelperUI === 'function') updateQuestHelperUI();
+      return;
+    }
+  }
+
   if (questEditorCtx.mode === 'edit') {
     const t = state.tasks.find(x => x.id === questEditorCtx.id);
-    if (t) t.title = title;
+    if (t) {
+      t.title = title;
+      t.category = cat;
+    }
   } else {
-    state.tasks.push({ id: 't-' + Date.now(), type: questEditorCtx.type, title, completed: false, carryOver: 0, cursed: false, awardedExp: 0, awardedGold: 0 });
+    state.tasks.push({
+      id: 't-' + Date.now(),
+      type: questEditorCtx.type,
+      category: cat,
+      title,
+      completed: false,
+      carryOver: 0,
+      cursed: false,
+      awardedExp: 0,
+      awardedGold: 0,
+      awardedStat: 0,
+      createdAt: Date.now()
+    });
   }
-  if (typeof recordActivityMemory === 'function') recordActivityMemory(title, questEditorCtx.type, 0);
+  if (typeof recordActivityMemory === 'function') recordActivityMemory(title, questEditorCtx.type, 0, cat);
   closeSheet('quest-editor-sheet');
   saveState();
   render();
 }
 
+let pendingVerifyTaskId = null;
+let pendingVerifyPhotoData = null;
+
+function openQuestVerifySheet(taskId) {
+  const task = state.tasks.find(t => t.id === taskId);
+  if (!task || task.completed) return;
+  pendingVerifyTaskId = taskId;
+  pendingVerifyPhotoData = null;
+  playSfx('click');
+
+  const titleEl = document.getElementById('qv-task-title');
+  const noteEl = document.getElementById('qv-note-input');
+  const photoPreview = document.getElementById('qv-photo-preview');
+  const photoInput = document.getElementById('qv-photo-input');
+  const focusBadge = document.getElementById('qv-focus-badge');
+
+  if (titleEl) titleEl.textContent = task.title;
+  if (noteEl) noteEl.value = '';
+  if (photoInput) photoInput.value = '';
+  if (photoPreview) {
+    photoPreview.src = '';
+    photoPreview.classList.add('hidden');
+  }
+  if (focusBadge) {
+    const hasFocus = !!task.focusVerified;
+    focusBadge.classList.toggle('hidden', !hasFocus);
+  }
+  document.getElementById('quest-verify-sheet')?.classList.remove('hidden');
+  setTimeout(() => noteEl?.focus(), 100);
+}
+
+function handleVerifyPhotoUpload(e) {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = new Image();
+    img.onload = () => {
+      // Compress thumbnail to keep localStorage tiny
+      const maxDim = 320;
+      const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      pendingVerifyPhotoData = canvas.toDataURL('image/jpeg', 0.6);
+      const preview = document.getElementById('qv-photo-preview');
+      if (preview) {
+        preview.src = pendingVerifyPhotoData;
+        preview.classList.remove('hidden');
+      }
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function submitQuestVerify(e) {
+  e.preventDefault();
+  if (!pendingVerifyTaskId) return;
+  const note = (document.getElementById('qv-note-input')?.value || '').trim();
+  if (note.length < 8) {
+    showToast('กรุณาพิมพ์สรุปผลอย่างน้อย 8 ตัวอักษรเพื่อยืนยันความสำเร็จ', 'danger');
+    return;
+  }
+  const taskId = pendingVerifyTaskId;
+  const task = state.tasks.find(t => t.id === taskId);
+  if (!task) return;
+  const hasBonus = !!task.focusVerified || !!pendingVerifyPhotoData;
+  task.proofNote = note;
+  task.proofPhoto = pendingVerifyPhotoData || null;
+  task.verifiedPlus = hasBonus;
+  pendingVerifyTaskId = null;
+  pendingVerifyPhotoData = null;
+  closeSheet('quest-verify-sheet');
+  completeTaskCore(taskId, hasBonus);
+}
+
 function toggleTask(taskId) {
   const task = state.tasks.find(t => t.id === taskId);
   if (!task) return;
-  const baseMap = { main: { exp: 100, gold: 50 }, side: { exp: 40, gold: 20 }, errand: { exp: 15, gold: 5 }, habit: { exp: 10, gold: 5 } };
-  const base = baseMap[task.type];
 
   if (!task.completed) {
-    const baseExp = task.cursed ? base.exp * 2 : base.exp;
-    const earnedExp = Math.round(baseExp * getTotalExpMult(task.type === 'main'));
-    const earnedGold = Math.round(base.gold * (state.activeBuffs.goldMult || 1));
-    task.completed = true;
-    task.awardedExp = earnedExp;
-    task.awardedGold = earnedGold;
-    state.gold += earnedGold;
-    playSfx('complete');
-    spawnFloatingText(`+${earnedExp} EXP  +${earnedGold} G`, 'text-amber-300 text-base');
-    gainExp(earnedExp);
-    if (typeof recordActivityMemory === 'function') recordActivityMemory(task.title, task.type, 1);
-    addLog(`✅ สำเร็จ "${task.title}" (+${earnedExp} EXP, +${earnedGold}G)`, 'success');
-    showToast(`+${earnedExp} EXP | +${earnedGold}G`, 'gold');
-
-    const doneSides = state.tasks.filter(t => t.type === 'side' && t.completed).length;
-    if (doneSides >= 3 && !state.sideComboAwarded) {
-      state.sideComboAwarded = true;
-      gainExp(30);
-      addLog('✨ คอมโบ Side Quest ครบ 3/3! (+30 EXP)', 'level');
-      showToast('✨ คอมโบ 3/3! +30 EXP', 'level');
+    if (task.type === 'main') {
+      openQuestVerifySheet(taskId);
+      return;
     }
+    if (task.createdAt && (Date.now() - task.createdAt) < 45000) {
+      showToast('⏳ เพิ่งสร้างเควสต์เมื่อกี้ — แน่ใจนะว่าทำเสร็จจริงแล้ว!', 'info');
+    }
+    completeTaskCore(taskId, false);
   } else {
+    const baseMap = { main: { exp: 100, gold: 50 }, side: { exp: 40, gold: 20 }, errand: { exp: 15, gold: 5 }, habit: { exp: 10, gold: 5 } };
+    const base = baseMap[task.type];
     playSfx('click');
     task.completed = false;
     state.gold = Math.max(0, state.gold - (task.awardedGold || base.gold));
     state.exp = Math.max(0, state.exp - (task.awardedExp || base.exp));
+    if (task.awardedStat && task.category && typeof grantCategoryStat === 'function') {
+      grantCategoryStat(task.category, -task.awardedStat, true);
+    }
     task.awardedExp = 0;
     task.awardedGold = 0;
+    task.awardedStat = 0;
+    saveState();
+    render();
   }
+}
+
+function completeTaskCore(taskId, verifiedBonus = false) {
+  const task = state.tasks.find(t => t.id === taskId);
+  if (!task || task.completed) return;
+  const baseMap = { main: { exp: 100, gold: 50 }, side: { exp: 40, gold: 20 }, errand: { exp: 15, gold: 5 }, habit: { exp: 10, gold: 5 } };
+  const base = baseMap[task.type];
+
+  const baseExp = task.cursed ? base.exp * 2 : base.exp;
+  const verifyMult = verifiedBonus ? 1.1 : 1.0;
+  const earnedExp = Math.round(baseExp * getTotalExpMult(task.type === 'main') * verifyMult);
+  const goldMult = typeof getTotalGoldMult === 'function' ? getTotalGoldMult() : (state.activeBuffs.goldMult || 1);
+  const earnedGold = Math.round(base.gold * goldMult);
+
+  task.completed = true;
+  task.awardedExp = earnedExp;
+  task.awardedGold = earnedGold;
+  state.gold += earnedGold;
+
+  // Grant Category Stat
+  const cat = task.category || (typeof detectQuestCategory === 'function' ? (detectQuestCategory(task.title).category || 'general') : 'general');
+  task.category = cat;
+  const statAmt = typeof QUEST_STAT_GAIN !== 'undefined' ? (QUEST_STAT_GAIN[task.type] || 1) : 0;
+  let statToast = '';
+  if (statAmt > 0 && typeof grantCategoryStat === 'function') {
+    const res = grantCategoryStat(cat, statAmt, false);
+    if (res) {
+      task.awardedStat = statAmt;
+      statToast = ` | +${statAmt} ${res.meta.code}`;
+    }
+  }
+
+  playSfx('complete');
+  spawnFloatingText(`+${earnedExp} EXP  +${earnedGold} G${statToast ? ' ' + statToast.replace(' | ', '') : ''}`, 'text-amber-300 text-base');
+  gainExp(earnedExp);
+  if (typeof recordActivityMemory === 'function') recordActivityMemory(task.title, task.type, 1, cat);
+  const proofSuffix = task.proofNote ? ` — "${task.proofNote}"` : '';
+  addLog(`✅ สำเร็จ "${task.title}" (+${earnedExp} EXP, +${earnedGold}G${statToast})${proofSuffix}`, 'success');
+  showToast(`+${earnedExp} EXP | +${earnedGold}G${statToast}${verifiedBonus ? ' 🏅' : ''}`, 'gold');
+
+  const doneSides = state.tasks.filter(t => t.type === 'side' && t.completed).length;
+  if (doneSides >= 3 && !state.sideComboAwarded) {
+    state.sideComboAwarded = true;
+    gainExp(30);
+    addLog('✨ คอมโบ Side Quest ครบ 3/3! (+30 EXP)', 'level');
+    showToast('✨ คอมโบ 3/3! +30 EXP', 'level');
+  }
+
   saveState();
   render();
 }

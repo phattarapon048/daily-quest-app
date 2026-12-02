@@ -133,6 +133,7 @@ function completeFocusSession() {
     state.gold += earnedGold;
     gainExp(earnedExp);
     const linked = state.tasks.find(t => t.id === focusTimer.taskId);
+    if (linked) linked.focusVerified = true;
     const label = linked ? ` (${linked.title})` : '';
     addLog(`⏱️ โฟกัสครบ ${preset.minutes} นาที${label} (+${earnedExp} EXP, +${earnedGold}G)`, 'level');
     playSfx('levelup');

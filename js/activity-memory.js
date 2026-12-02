@@ -20,17 +20,19 @@ function seedActivityMemoryFromTasks() {
   });
 }
 
-function recordActivityMemory(title, type, completedDelta = 0) {
+function recordActivityMemory(title, type, completedDelta = 0, category = null) {
   ensureActivityMemory();
   const clean = String(title || '').trim();
   if (!clean) return;
   const key = clean.toLowerCase();
+  const resolvedCat = category || (typeof detectQuestCategory === 'function' ? (detectQuestCategory(clean).category || 'general') : 'general');
   let item = state.activityMemory.find(x => x.type === type && x.title.toLowerCase() === key);
   if (!item) {
     item = {
       id: 'am-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
       title: clean,
       type,
+      category: resolvedCat,
       usedCount: 0,
       completedCount: 0,
       lastUsedDate: state.activeDate,
@@ -39,6 +41,7 @@ function recordActivityMemory(title, type, completedDelta = 0) {
     state.activityMemory.unshift(item);
   }
   item.title = clean;
+  if (resolvedCat) item.category = resolvedCat;
   if (completedDelta > 0) {
     item.completedCount = (item.completedCount || 0) + completedDelta;
     if ((item.usedCount || 0) === 0) item.usedCount = 1;
@@ -117,9 +120,15 @@ function pickActivityMemory(id, quickAdd = false) {
   playSfx('click');
   const input = document.getElementById('qe-input');
   if (input) input.value = item.title;
+  if (item.category && typeof selectQuestCategory === 'function') {
+    qeSelectedCategory = item.category;
+    qeCategoryManuallyPicked = false;
+    qeAllowMismatchOnce = false;
+  }
   if (quickAdd && questEditorCtx.mode === 'add') {
     saveQuestEditor({ preventDefault() {} });
   } else {
+    if (typeof updateQuestHelperUI === 'function') updateQuestHelperUI();
     renderQuestMemorySuggestions();
     input?.focus();
   }

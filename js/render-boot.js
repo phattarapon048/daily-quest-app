@@ -56,6 +56,153 @@ function demoSetLowHp() {
   showToast('⚠️ HP เหลือ 40 — ติด Critical HP Lock!', 'danger');
 }
 
+function demoGrantGold() {
+  state.gold += 500;
+  playSfx('gold');
+  addLog('🧪 [ทดสอบ] เสก +500 Gold', 'gold');
+  saveState();
+  render();
+  showToast('🪙 เสก +500 Gold แล้ว!', 'gold');
+}
+
+function demoAddSingleStat(statKey, amount = 10) {
+  ensureStatsAndClasses();
+  if (typeof state.stats[statKey] !== 'number') state.stats[statKey] = 0;
+  state.stats[statKey] = Math.max(0, state.stats[statKey] + amount);
+  const meta = CHARACTER_STATS_META.find(m => m.id === statKey);
+  playSfx('click');
+  syncClassProgression(false);
+  saveState();
+  render();
+  if (meta) showToast(`${meta.icon} ${meta.code} +${amount} (รวม ${state.stats[statKey]})`, 'gold');
+}
+
+function demoResetStatsOnly() {
+  ensureStatsAndClasses();
+  state.stats = { str: 0, int: 0, arc: 0, dis: 0, agi: 0, luk: 0 };
+  state.classLevels = { knight: 0, mage: 0, alchemist: 0, archer: 0, grand_alchemist: 0 };
+  state.avatar.classId = 'novice';
+  state.subClassId = null;
+  syncClassProgression(true);
+  saveState();
+  render();
+  showToast('↩️ รีเซ็ต Stat กลับเป็น 0 (ชาวบ้านฝึกหัด) แล้ว', 'info');
+}
+
+function demoBoostClassStats(clsId) {
+  ensureStatsAndClasses();
+  const map = {
+    knight: { str: 20, dis: 12 },
+    mage: { int: 20, arc: 12 },
+    archer: { agi: 20, str: 12 },
+    alchemist: { int: 18, luk: 18 }
+  };
+  const boost = map[clsId];
+  if (!boost) return;
+  Object.entries(boost).forEach(([k, v]) => {
+    state.stats[k] = (state.stats[k] || 0) + v;
+  });
+  syncClassProgression(false);
+  saveState();
+  render();
+}
+
+function demoBoostAllStats() {
+  ensureStatsAndClasses();
+  ['str', 'int', 'arc', 'dis', 'agi', 'luk'].forEach(k => {
+    state.stats[k] = (state.stats[k] || 0) + 15;
+  });
+  syncClassProgression(false);
+  saveState();
+  render();
+  showToast('📊 เสก +15 ทุก Stat ทั้ง 6 ค่าแล้ว!', 'level');
+}
+
+function demoUnlockAllCosmetics() {
+  Object.entries(COSMETICS).forEach(([slot, items]) => {
+    state.avatar.unlocked[slot] = items.map(it => it.id);
+  });
+  playSfx('levelup');
+  addLog('🧪 [ทดสอบ] ปลดล็อกชุดและอุปกรณ์แต่งตัวอวาตาร์ครบทุกชิ้น', 'gold');
+  saveState();
+  render();
+  showToast('🛡️ ปลดล็อกชุดอวาตาร์ครบทุกชิ้นแล้ว!', 'gold');
+}
+
+function demoFinishFocus() {
+  state.focusMinutesToday = (state.focusMinutesToday || 0) + 25;
+  state.totalFocusMinutes = (state.totalFocusMinutes || 0) + 25;
+  state.gold += 10;
+  gainExp(25);
+  const mainT = state.tasks.find(t => t.type === 'main' && !t.completed);
+  if (mainT) mainT.focusVerified = true;
+  addLog('🧪 [ทดสอบ] จำลองโฟกัสครบ 25 นาที (+25 EXP, +10G)', 'level');
+  saveState();
+  render();
+  showToast('⏱️ จำลองโฟกัส 25 น. สำเร็จ! (Main Quest ได้ตรา Focus Verified)', 'gold');
+}
+
+function demoSeedCalendarHistory() {
+  if (!state.dailyHistory || typeof state.dailyHistory !== 'object') state.dailyHistory = {};
+  const sampleCats = ['work', 'study', 'health', 'life', 'finance', 'creative'];
+  const sampleNotes = [
+    'ปิดงานหลักประจำวันได้ตามเป้า 100%',
+    'อ่านหนังสือและจดสรุปครบ 1 บทเต็ม',
+    'วิ่ง 5 กม. และยืดเหยียดครบตามโปรแกรม',
+    'จัดระเบียบห้องและเคลียร์งานค้างทั้งหมด',
+    'สรุปบัญชีรายสัปดาห์และโอนเงินออมเรียบร้อย'
+  ];
+  for (let i = 1; i <= 20; i++) {
+    const ymd = addDaysYMD(state.activeDate, -i);
+    const mode = i % 7 === 0 ? 'fixed' : null;
+    const perfect = !mode && (i % 4 === 1);
+    const mvd = !mode && (perfect || i % 3 !== 0);
+    const done = mode ? 1 : (perfect ? 9 : mvd ? 5 : 2);
+    const catCounts = {};
+    catCounts[sampleCats[i % sampleCats.length]] = Math.max(1, Math.ceil(done / 2));
+    catCounts[sampleCats[(i + 2) % sampleCats.length]] = Math.floor(done / 2);
+    const expAmt = mode ? 80 : (120 + (i % 5) * 65);
+    state.dailyHistory[ymd] = {
+      date: ymd,
+      doneCount: done,
+      totalCount: 9,
+      mainDone: perfect || mvd,
+      mainProofs: (perfect || mvd) ? [{ title: 'Main Quest', note: sampleNotes[i % sampleNotes.length], verifiedPlus: perfect }] : [],
+      categoryCounts: catCounts,
+      mvdMet: mvd,
+      perfectDay: perfect,
+      restMode: mode,
+      focusMinutes: mode ? 0 : (25 * ((i % 3) + 1)),
+      expense: expAmt,
+      income: i % 10 === 0 ? 1500 : 0,
+      hpEnd: 85 + (i % 15),
+      streak: Math.max(1, 14 - Math.floor(i / 2))
+    };
+  }
+  state.bestStreak = Math.max(state.bestStreak || 0, 14);
+  state.totalFocusMinutes = Math.max(state.totalFocusMinutes || 0, 625);
+  addLog('🧪 [ทดสอบ] เสกประวัติปฏิทินย้อนหลัง 20 วันเรียบร้อย', 'info');
+  saveState();
+  render();
+  showToast('🗓️ เสกประวัติปฏิทิน 20 วันแล้ว! ลองกดปุ่ม 📊 สถิติ ดูได้เลย', 'success');
+}
+
+function demoGodMode() {
+  state.gold += 1000;
+  gainExp(1200);
+  ['common', 'rare', 'epic', 'legendary'].forEach(t => { state.lootBoxes[t] = (state.lootBoxes[t] || 0) + 2; });
+  Object.keys(INGREDIENTS).forEach(id => { state.ingredients[id] = (state.ingredients[id] || 0) + 5; });
+  Object.entries(COSMETICS).forEach(([slot, items]) => { state.avatar.unlocked[slot] = items.map(it => it.id); });
+  ensureStatsAndClasses();
+  state.stats = { str: 42, int: 38, arc: 36, dis: 40, agi: 37, luk: 39 };
+  syncClassProgression(false);
+  demoSeedCalendarHistory();
+  addLog('👑 [ทดสอบ] เปิด God Mode เสกทรัพยากร/Stat/ชุด/ปฏิทินครบทุกอย่าง!', 'level');
+  saveState();
+  render();
+  showToast('👑 เสกครบชุด (God Mode) เรียบร้อย! ลองดูทุกแท็บได้เลย', 'level');
+}
+
 function openResetSheet() {
   document.getElementById('reset-sheet').classList.remove('hidden');
 }
@@ -87,7 +234,23 @@ function render() {
   const hudAvatar = document.getElementById('hud-avatar');
   if (hudAvatar) hudAvatar.innerHTML = renderAvatarSVG(false);
   document.getElementById('hud-lv-badge').textContent = `Lv.${state.level}`;
-  document.getElementById('hud-rank-title').textContent = getGuildRankTitle(state.level);
+  const mainClsId = state.avatar?.classId || 'novice';
+  const mainClsRule = typeof CLASS_RULES !== 'undefined' ? (CLASS_RULES[mainClsId] || CLASS_RULES.novice) : null;
+  const mainClsLv = mainClsId === 'novice' ? 0 : (state.classLevels?.[mainClsId] || 1);
+  document.getElementById('hud-rank-title').textContent = mainClsRule
+    ? (mainClsId === 'novice' ? `${mainClsRule.icon} ${mainClsRule.name}` : `${mainClsRule.icon} ${mainClsRule.name} Lv.${mainClsLv}`)
+    : getGuildRankTitle(state.level);
+  const subClsEl = document.getElementById('hud-subclass-line');
+  if (subClsEl) {
+    const subId = state.subClassId;
+    if (subId && typeof CLASS_RULES !== 'undefined' && CLASS_RULES[subId] && (state.classLevels?.[subId] || 0) > 0) {
+      const subRule = CLASS_RULES[subId];
+      subClsEl.textContent = `อาชีพรอง : ${subRule.icon} ${subRule.name} Lv.${state.classLevels[subId]}`;
+      subClsEl.classList.remove('hidden');
+    } else {
+      subClsEl.classList.add('hidden');
+    }
+  }
   document.getElementById('hud-date-pill').textContent = formatThaiShortDate(state.activeDate);
   document.getElementById('hud-reset-pill').textContent = `ตัดวัน ${pad2(state.settings.resetHour ?? 4)}:00`;
 
@@ -243,7 +406,11 @@ function renderQuestGroup(type, quota) {
               <div class="${isCompact ? 'text-[11px]' : 'text-xs'} font-bold leading-snug ${t.completed ? 'line-through opacity-70' : 'text-[#2b1a0e] group-hover:text-black'}">
                 ${escapeHtml(t.title)}
               </div>
-              ${t.cursed && !t.completed ? '<span class="inline-block mt-1 px-1.5 py-0.5 rounded-full bg-purple-950/90 border border-purple-400/50 text-purple-100 text-[8px] font-bold">CURSED x2 EXP</span>' : ''}
+              <div class="flex items-center gap-1 flex-wrap mt-1">
+                ${t.category && typeof getCategoryMeta === 'function' ? (() => { const cm = getCategoryMeta(t.category); return `<span class="inline-block px-1.5 py-0.5 rounded-full border text-[8px] font-bold ${cm.badgeClass}">${cm.icon} ${cm.name}</span>`; })() : ''}
+                ${t.cursed && !t.completed ? '<span class="inline-block px-1.5 py-0.5 rounded-full bg-purple-950/90 border border-purple-400/50 text-purple-100 text-[8px] font-bold">CURSED x2 EXP</span>' : ''}
+                ${t.completed && t.verifiedPlus ? '<span class="inline-block px-1.5 py-0.5 rounded-full bg-amber-950/90 border border-amber-400/60 text-amber-200 text-[8px] font-bold">🏅 Verified+</span>' : ''}
+              </div>
             </div>
           </button>
           ${!t.completed ? `
@@ -313,7 +480,26 @@ function renderInventory() {
   const lvBadge = document.getElementById('wardrobe-lv-badge');
   if (lvBadge) lvBadge.textContent = `LV ${state.level}`;
   const heroTitle = document.getElementById('wardrobe-hero-title');
-  if (heroTitle) heroTitle.textContent = getGuildRankTitle(state.level);
+  const mainClsIdW = state.avatar?.classId || 'novice';
+  const mainRuleW = typeof CLASS_RULES !== 'undefined' ? (CLASS_RULES[mainClsIdW] || CLASS_RULES.novice) : null;
+  const mainLvW = mainClsIdW === 'novice' ? 0 : (state.classLevels?.[mainClsIdW] || 1);
+  if (heroTitle) {
+    heroTitle.textContent = mainRuleW
+      ? (mainClsIdW === 'novice' ? `${mainRuleW.icon} ${mainRuleW.name}` : `${mainRuleW.icon} ${mainRuleW.getRankName(mainLvW)} (${mainRuleW.name} Lv.${mainLvW})`)
+      : getGuildRankTitle(state.level);
+  }
+  const subTitleEl = document.getElementById('wardrobe-subclass-text');
+  if (subTitleEl) {
+    const subIdW = state.subClassId;
+    if (subIdW && typeof CLASS_RULES !== 'undefined' && CLASS_RULES[subIdW] && (state.classLevels?.[subIdW] || 0) > 0) {
+      const sr = CLASS_RULES[subIdW];
+      subTitleEl.textContent = `อาชีพรอง : ${sr.icon} ${sr.name} Lv.${state.classLevels[subIdW]} (รับบัฟเสริม 50%)`;
+      subTitleEl.classList.remove('hidden');
+    } else {
+      subTitleEl.textContent = 'อาชีพรอง : ยังไม่มี (ปั้น Stat สายอื่นเพื่อปลดล็อก)';
+      subTitleEl.classList.remove('hidden');
+    }
+  }
   const hpStatus = document.getElementById('wardrobe-hp-status');
   if (hpStatus) {
     hpStatus.textContent = state.hp < 50 ? '🩸 บาดเจ็บ (HP < 50)' : '✨ สภาพสมบูรณ์';
@@ -343,15 +529,63 @@ function renderInventory() {
     <div class="p-2.5 rounded-xl bg-obsidian/75 border border-slate-800 text-center"><div class="text-lg">🎬</div><div class="text-[10px] text-slate-300">ตั๋วดูสื่อฟรี</div><div class="text-xs font-bold text-purple-300">x${tk.media}</div></div>
   `;
 
-  document.getElementById('wardrobe-classes').innerHTML = AVATAR_CLASSES.map(c => `
-    <button onclick="selectAvatarClass('${c.id}')" class="touch-target p-2.5 rounded-xl border text-left flex items-center gap-2.5 transition active:scale-95 ${state.avatar.classId === c.id ? 'equip-slot-active text-amber-200' : 'equip-slot text-slate-300'}">
-      <div class="w-9 h-9 rounded-lg flex items-center justify-center text-lg shrink-0" style="background:${c.robe}; border:1.5px solid ${c.trim}">${c.icon}</div>
-      <div class="min-w-0">
-        <div class="text-xs font-extrabold truncate">${c.name}</div>
-        <div class="text-[9px] text-slate-400 truncate">${c.role}</div>
-      </div>
-    </button>
-  `).join('');
+  // 6 Character Stats Bars
+  const statsGridEl = document.getElementById('wardrobe-stats-grid');
+  if (statsGridEl && typeof CHARACTER_STATS_META !== 'undefined') {
+    const s = state.stats || {};
+    const maxS = Math.max(20, ...CHARACTER_STATS_META.map(m => s[m.id] || 0));
+    statsGridEl.innerHTML = CHARACTER_STATS_META.map(m => {
+      const val = s[m.id] || 0;
+      const pct = Math.min(100, Math.round((val / maxS) * 100));
+      return `
+        <div class="p-2 rounded-xl bg-obsidian/80 border border-slate-800 space-y-1">
+          <div class="flex items-center justify-between text-[10px]">
+            <span class="font-bold ${m.text}">${m.icon} ${m.code} <span class="text-slate-400 font-normal">${m.name}</span></span>
+            <span class="font-extrabold text-white tabular-nums">${val}</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden">
+            <div class="h-full bg-gradient-to-r ${m.color} rounded-full transition-all" style="width:${pct}%"></div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  document.getElementById('wardrobe-classes').innerHTML = AVATAR_CLASSES.map(c => {
+    const rule = typeof CLASS_RULES !== 'undefined' ? CLASS_RULES[c.id] : null;
+    const isMain = state.avatar.classId === c.id;
+    const isSub = state.subClassId === c.id;
+    const lv = c.id === 'novice' ? 1 : (state.classLevels?.[c.id] || 0);
+    const unlocked = c.id === 'novice' || lv > 0;
+    const passive = rule ? (typeof rule.passiveDesc === 'function' ? rule.passiveDesc(Math.max(1, lv)) : rule.passiveDesc) : c.role;
+    const nextReq = rule && rule.nextReq ? rule.nextReq(lv) : null;
+    const nextText = nextReq
+      ? (nextReq.all ? `Lv.${lv + 1}: ทุก Stat ≥ ${nextReq.all}` : `Lv.${lv + 1}: ` + Object.entries(nextReq).map(([k, v]) => `${k.toUpperCase()} ${state.stats?.[k] || 0}/${v}`).join(', '))
+      : 'จุดเริ่มต้น';
+    const badge = isMain
+      ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/25 border border-amber-400/50 text-amber-200 text-[8px] font-extrabold">👑 หลัก</span>'
+      : isSub
+        ? '<span class="px-1.5 py-0.5 rounded bg-purple-500/25 border border-purple-400/50 text-purple-200 text-[8px] font-extrabold">⭐ รอง</span>'
+        : unlocked
+          ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[8px] font-bold">Lv.${lv}</span>`
+          : '<span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 text-[8px] font-bold">🔒 ล็อก</span>';
+
+    return `
+      <button onclick="selectAvatarClass('${c.id}')" class="p-2.5 rounded-xl border text-left flex flex-col gap-1.5 transition active:scale-95 ${isMain ? 'equip-slot-active text-amber-200' : unlocked ? 'equip-slot text-slate-200' : 'equip-slot opacity-55 text-slate-400'}">
+        <div class="flex items-center justify-between gap-1 w-full">
+          <div class="flex items-center gap-2 min-w-0">
+            <div class="w-8 h-8 rounded-lg flex items-center justify-center text-base shrink-0" style="background:${c.robe}; border:1.5px solid ${c.trim}">${c.icon}</div>
+            <div class="min-w-0">
+              <div class="text-[11px] font-extrabold truncate">${c.name}${c.id !== 'novice' && unlocked ? ` Lv.${lv}` : ''}</div>
+              <div class="text-[9px] text-emerald-300/90 truncate">${passive}</div>
+            </div>
+          </div>
+          ${badge}
+        </div>
+        <div class="text-[9px] text-slate-400 tabular-nums truncate w-full">${nextText}</div>
+      </button>
+    `;
+  }).join('');
 
   const slotNames = { headgear: 'หมวก / เครื่องประดับศีรษะ', weapon: 'อาวุธประจำกาย', aura: 'ออร่าพลัง', frame: 'กรอบรูนตัวละคร' };
   document.getElementById('wardrobe-cosmetics').innerHTML = Object.entries(COSMETICS).map(([slot, items]) => `
@@ -402,6 +636,7 @@ function renderLogList() {
 
 // ==================== BOOT & FOCUS DETECTION ====================
 window.addEventListener('DOMContentLoaded', () => {
+  if (typeof syncClassProgression === 'function') syncClassProgression(true);
   if (typeof seedActivityMemoryFromTasks === 'function') seedActivityMemoryFromTasks();
   switchMainTab('quests');
   switchAlchemySubTab('cauldron');

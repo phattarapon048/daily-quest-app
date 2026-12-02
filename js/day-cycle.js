@@ -148,7 +148,11 @@ function calcDayClosePreview() {
     if (!ledgerDone) { rawDamage += 10; dmgLines.push('ลืมจดสมุดบัญชี: -10 HP'); }
   }
 
-  const finalDamage = state.activeBuffs.ironSkin ? Math.round(rawDamage * 0.5) : rawDamage;
+  let finalDamage = state.activeBuffs.ironSkin ? Math.round(rawDamage * 0.5) : rawDamage;
+  if (typeof getEffectiveClassBonuses === 'function') {
+    const red = getEffectiveClassBonuses().dmgReducePct || 0;
+    if (red > 0 && finalDamage > 0) finalDamage = Math.round(finalDamage * (1 - red / 100));
+  }
   let nextHp = state.hp - finalDamage;
   if (perfectDay && !state.restMode) nextHp = Math.min(state.maxHp, nextHp + 10);
 
@@ -170,10 +174,11 @@ function executeDayClose(targetNextDateYMD, gapDays = 1, useAutoPassForSkipped =
   state.ledger.entries.forEach(e => { if (e.gameDate === state.activeDate) e.sealed = true; });
   if (p.ledgerDone) {
     const exp = Math.round(10 * getTotalExpMult(false));
-    const g = Math.round(5 * (state.activeBuffs.goldMult || 1));
+    const g = Math.round(5 * (typeof getTotalGoldMult === 'function' ? getTotalGoldMult() : (state.activeBuffs.goldMult || 1)));
     state.gold += g;
     gainExp(exp);
-    addLog(`📖 ปิดยอดสมุดบัญชี ${formatThaiShortDate(state.activeDate)} (+${exp} EXP, +${g}G)`, 'success');
+    if (typeof grantCategoryStat === 'function') grantCategoryStat('finance', 1, false);
+    addLog(`📖 ปิดยอดสมุดบัญชี ${formatThaiShortDate(state.activeDate)} (+${exp} EXP, +${g}G, +1 LUK)`, 'success');
   }
 
   if (p.perfectDay && !state.restMode) {

@@ -77,13 +77,14 @@
         <div class="flex-1 min-w-0 space-y-1">
           <div class="flex items-center justify-between gap-1">
             <div class="flex items-center gap-1.5 min-w-0">
-              <h1 id="hud-rank-title" class="font-fantasy text-[11px] font-bold text-amber-200 truncate">นักผจญภัยฝึกหัด</h1>
+              <h1 id="hud-rank-title" class="font-fantasy text-[11px] font-bold text-amber-200 truncate">🧑 ชาวบ้านฝึกหัด</h1>
               <span id="hud-rest-pill" class="hidden px-1.5 py-0.2 rounded bg-teal-500/25 border border-teal-400/50 text-teal-200 text-[9px] font-bold shrink-0"></span>
             </div>
             <span class="text-[9px] text-slate-400 tabular-nums shrink-0">
               <span id="hud-date-pill" class="text-amber-300 font-semibold">26/11/69</span> • <span id="hud-reset-pill">ตัดวัน 04:00</span>
             </span>
           </div>
+          <div id="hud-subclass-line" class="hidden text-[9px] font-bold text-purple-300/95 truncate -mt-0.5">อาชีพรอง : —</div>
 
           <!-- Glossy Red HP Bar with Heart Emblem SVG -->
           <div id="hud-hp-wrap" class="flex items-center gap-1.5 transition-all">
@@ -400,17 +401,28 @@
             </div>
 
             <div>
-              <h3 id="wardrobe-hero-title" class="font-fantasy text-sm font-extrabold text-amber-200">นักผจญภัยฝึกหัด</h3>
+              <h3 id="wardrobe-hero-title" class="font-fantasy text-sm font-extrabold text-amber-200">🧑 ชาวบ้านฝึกหัด</h3>
+              <p id="wardrobe-subclass-text" class="text-[11px] font-bold text-purple-300 mt-0.5">อาชีพรอง : ยังไม่มี</p>
               <p class="text-[10px] text-slate-400 mt-0.5">สีหน้าและรอยแผลจะเปลี่ยนอัตโนมัติเมื่อเลือดต่ำกว่า 50 HP</p>
             </div>
           </div>
 
-          <!-- Class Selection -->
+          <!-- 6 Character Stats Panel -->
           <div class="guild-panel rounded-2xl p-3.5 space-y-2.5">
             <div class="flex items-center justify-between">
-              <p class="text-xs font-extrabold text-amber-300">⚔️ เลือกสายอาชีพ (เปลี่ยนเกราะและผ้าคลุม)</p>
+              <p class="text-xs font-extrabold text-emerald-300">📊 ค่าสถานะตัวละคร (6 Stats จากชีวิตจริง)</p>
+              <span class="text-[9px] text-slate-400">ทำเควสต์ตามหมวดเพื่อเพิ่ม</span>
             </div>
-            <div id="wardrobe-classes" class="grid grid-cols-2 gap-2"></div>
+            <div id="wardrobe-stats-grid" class="grid grid-cols-2 gap-2"></div>
+          </div>
+
+          <!-- Class Progression & Mastery -->
+          <div class="guild-panel rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-xs font-extrabold text-amber-300">⚔️ สายอาชีพ &amp; การเลื่อนระดับ</p>
+              <span class="text-[9px] text-slate-400">สายที่ Lv สูงสุด = อาชีพหลัก</span>
+            </div>
+            <div id="wardrobe-classes" class="grid grid-cols-1 gap-2"></div>
           </div>
 
           <!-- Equipment & Cosmetics Grid -->
@@ -907,14 +919,44 @@
 
         <!-- Quick Test Panel -->
         <div class="p-3.5 rounded-2xl bg-obsidian/80 border border-purple-500/35 space-y-2.5">
-          <h4 class="text-xs font-bold text-purple-300">🧪 แผงทดสอบระบบอย่างไว</h4>
+          <h4 class="text-xs font-bold text-purple-300">🧪 แผงทดสอบ &amp; เสกของอย่างไว (ครบชุด)</h4>
+          <button onclick="demoGodMode()" class="rpg-btn rpg-btn-purple w-full touch-target text-xs">👑 เสกครบชุดทีเดียว (God Mode Test)</button>
           <button onclick="simulateMorningCatchup()" class="rpg-btn rpg-btn-gold w-full touch-target text-xs">🌅 จำลองข้ามวันหลังตี 4 (Morning Catch-up)</button>
-          <div class="grid grid-cols-2 gap-2">
+
+          <p class="text-[10px] font-bold text-amber-300/90 pt-1">📊 เสกทีละ Stat (ลองผสมเองตามใจ):</p>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button onclick="demoAddSingleStat('str', 10)" class="rpg-btn rpg-btn-emerald py-1.5 text-[10px]">💪 +10 STR</button>
+            <button onclick="demoAddSingleStat('int', 10)" class="rpg-btn rpg-btn-purple py-1.5 text-[10px]">📚 +10 INT</button>
+            <button onclick="demoAddSingleStat('arc', 10)" class="rpg-btn rpg-btn-purple py-1.5 text-[10px]">🎨 +10 ARC</button>
+            <button onclick="demoAddSingleStat('dis', 10)" class="rpg-btn rpg-btn-slate py-1.5 text-[10px]">💼 +10 DIS</button>
+            <button onclick="demoAddSingleStat('agi', 10)" class="rpg-btn rpg-btn-wood py-1.5 text-[10px]">🏠 +10 AGI</button>
+            <button onclick="demoAddSingleStat('luk', 10)" class="rpg-btn rpg-btn-gold py-1.5 text-[10px]">💰 +10 LUK</button>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button onclick="demoBoostAllStats()" class="rpg-btn rpg-btn-emerald py-1.5 text-[10px]">📊 +15 ทุก Stat</button>
+            <button onclick="demoResetStatsOnly()" class="rpg-btn rpg-btn-slate py-1.5 text-[10px]">↩️ รีเซ็ตเฉพาะ Stat</button>
+          </div>
+
+          <p class="text-[10px] font-bold text-amber-300/90 pt-1">⚔️ เสก Stat เป็นชุดสายอาชีพ:</p>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button onclick="demoBoostClassStats('knight')" class="rpg-btn rpg-btn-slate py-1.5 text-[10px]">⚔️ อัศวิน (+20 STR/DIS)</button>
+            <button onclick="demoBoostClassStats('mage')" class="rpg-btn rpg-btn-purple py-1.5 text-[10px]">🔮 จอมเวท (+20 INT/ARC)</button>
+            <button onclick="demoBoostClassStats('archer')" class="rpg-btn rpg-btn-emerald py-1.5 text-[10px]">🏹 พรานเงา (+20 AGI/STR)</button>
+            <button onclick="demoBoostClassStats('alchemist')" class="rpg-btn rpg-btn-wood py-1.5 text-[10px]">⚗️ แปรธาตุ (+20 INT/LUK)</button>
+          </div>
+
+          <p class="text-[10px] font-bold text-amber-300/90 pt-1">🎁 เสกทรัพยากร &amp; จำลองระบบ:</p>
+          <div class="grid grid-cols-2 gap-1.5">
             <button onclick="demoGrantExp()" class="rpg-btn rpg-btn-purple py-2 text-[11px]">✨ +250 EXP</button>
-            <button onclick="demoGrantBoxes()" class="rpg-btn rpg-btn-wood py-2 text-[11px]">🎁 เสกกล่อง 4 ระดับ</button>
-            <button onclick="demoGrantIngredients()" class="rpg-btn rpg-btn-emerald py-2 text-[11px]">🌿 วัตถุดิบครบ 9 ชนิด</button>
+            <button onclick="demoGrantGold()" class="rpg-btn rpg-btn-gold py-2 text-[11px]">🪙 +500 Gold</button>
+            <button onclick="demoGrantBoxes()" class="rpg-btn rpg-btn-wood py-2 text-[11px]">🎁 กล่อง 4 ระดับ</button>
+            <button onclick="demoGrantIngredients()" class="rpg-btn rpg-btn-emerald py-2 text-[11px]">🌿 วัตถุดิบ 9 ชนิด</button>
+            <button onclick="demoUnlockAllCosmetics()" class="rpg-btn rpg-btn-gold py-2 text-[11px]">🛡️ ปลดชุดอวาตาร์ครบ</button>
+            <button onclick="demoFinishFocus()" class="rpg-btn rpg-btn-emerald py-2 text-[11px]">⏱️ จบโฟกัส 25 น.</button>
+            <button onclick="demoSeedCalendarHistory()" class="rpg-btn rpg-btn-slate py-2 text-[11px]">🗓️ เสกปฏิทิน 20 วัน</button>
             <button onclick="demoSetLowHp()" class="rpg-btn rpg-btn-crimson py-2 text-[11px]">🩸 ลด HP เหลือ 40</button>
           </div>
+
           <button onclick="openResetSheet()" class="w-full py-2 rounded-xl bg-rose-950/60 border border-rose-500/40 text-rose-300 text-[11px] font-bold">🔄 รีเซ็ตข้อมูลทั้งหมด</button>
         </div>
 
@@ -932,26 +974,97 @@
 
   <!-- ==================== SHEET 5: QUEST ADD / EDIT SHEET ==================== -->
   <div id="quest-editor-sheet" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center">
-    <div class="sheet-enter guild-panel w-full max-w-[480px] max-h-[88dvh] rounded-t-3xl sm:rounded-3xl p-4 flex flex-col gap-3 border-t border-amber-500/45 overflow-hidden">
-      <div class="flex items-center justify-between">
+    <div class="sheet-enter guild-panel w-full max-w-[480px] max-h-[90dvh] rounded-t-3xl sm:rounded-3xl p-4 flex flex-col gap-3 border-t border-amber-500/45 overflow-hidden">
+      <div class="flex items-center justify-between gap-2">
         <h3 id="qe-title" class="font-fantasy text-sm font-bold text-amber-200">เพิ่มเควสต์ใหม่</h3>
-        <button onclick="closeSheet('quest-editor-sheet')" class="text-slate-400 hover:text-white px-2">✕</button>
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="btn-qe-helper" onclick="toggleQuestIdeaHelper()" class="rpg-btn rpg-btn-wood rpg-btn-xs">💡 ช่วยคิดคำ</button>
+          <button onclick="closeSheet('quest-editor-sheet')" class="text-slate-400 hover:text-white px-2">✕</button>
+        </div>
       </div>
-      <form onsubmit="saveQuestEditor(event)" class="space-y-3">
-        <input type="text" id="qe-input" oninput="renderQuestMemorySuggestions()" placeholder="ระบุชื่อเควสต์ที่ขึ้นต้นด้วยคำกริยา..." required class="w-full bg-obsidian border border-slate-700 focus:border-amber-500 focus:outline-none rounded-xl px-3.5 py-3 text-xs text-white" />
+
+      <div class="overflow-y-auto space-y-3 pr-0.5">
+        <!-- Quest Idea Helper Panel (Collapsible) -->
+        <div id="qe-idea-panel" class="hidden p-3 rounded-2xl bg-purple-950/35 border border-purple-400/45 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold text-purple-200">💡 ตัวช่วยคิดคำ (ปรับขนาดให้ตรงช่อง 1-3-5)</span>
+            <button type="button" onclick="shuffleIdeaHelper()" class="px-2 py-0.5 rounded-lg bg-purple-500/25 border border-purple-400/40 text-purple-100 text-[10px] font-bold">🎲 สุ่มใหม่</button>
+          </div>
+          <div id="qe-idea-cats" class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5"></div>
+          <div id="qe-idea-list" class="space-y-1.5"></div>
+        </div>
+
+        <form onsubmit="saveQuestEditor(event)" class="space-y-2.5">
+          <input type="text" id="qe-input" oninput="onQuestTitleInput()" placeholder="ระบุชื่อเควสต์ที่ขึ้นต้นด้วยคำกริยา..." required class="w-full bg-obsidian border border-slate-700 focus:border-amber-500 focus:outline-none rounded-xl px-3.5 py-3 text-xs text-white" />
+
+          <!-- Quick Wording Enhancer Chips -->
+          <div id="qe-modifier-chips" class="hidden flex items-center gap-1 overflow-x-auto no-scrollbar"></div>
+
+          <!-- Smart Category Picker + Auto-Detect Badge -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-bold text-slate-300">หมวดหมู่ (เพิ่ม Stat ตัวละคร):</span>
+              <span id="qe-detect-badge" class="text-[10px] text-slate-400">พิมพ์ชื่อเควสต์ ระบบจะเดาหมวดให้อัตโนมัติ</span>
+            </div>
+            <div id="qe-category-pills" class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5"></div>
+          </div>
+
+          <!-- Mismatch / Invalid Guard Warning Box -->
+          <div id="qe-guard-box" class="hidden"></div>
+
+          <div class="flex gap-2 pt-0.5">
+            <button type="button" onclick="closeSheet('quest-editor-sheet')" class="flex-1 touch-target rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">ยกเลิก</button>
+            <button type="submit" class="flex-1 touch-target rounded-xl bg-amber-500 text-obsidian text-xs font-extrabold">บันทึกเควสต์</button>
+          </div>
+        </form>
+
+        <!-- Activity Memory Suggestions -->
+        <div id="qe-memory-wrap" class="pt-2.5 border-t border-slate-800 flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-amber-300">🧠 กิจกรรมที่เคยทำ (แตะเลือกหรือปักหมุด)</span>
+            <span id="qe-memory-count" class="text-[10px] text-slate-400 tabular-nums">0 รายการ</span>
+          </div>
+          <div id="qe-memory-list" class="space-y-1.5 max-h-[26dvh] overflow-y-auto pr-0.5"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SHEET 5B: MAIN QUEST VERIFICATION SHEET ==================== -->
+  <div id="quest-verify-sheet" class="hidden fixed inset-0 z-[60] bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center">
+    <div class="sheet-enter guild-panel w-full max-w-[480px] rounded-t-3xl sm:rounded-3xl p-4 space-y-3 border-t border-emerald-400/60">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-fantasy text-sm font-bold text-emerald-300">🔏 ยืนยันความสำเร็จ Main Quest</h3>
+          <p class="text-[10px] text-slate-400">บันทึกสั้น ๆ ว่าทำอะไรสำเร็จไป (เก็บไว้ดูย้อนหลังในปฏิทิน)</p>
+        </div>
+        <button onclick="closeSheet('quest-verify-sheet')" class="text-slate-400 hover:text-white px-2">✕</button>
+      </div>
+
+      <div class="p-2.5 rounded-xl bg-obsidian/80 border border-amber-500/30 text-xs font-bold text-amber-200" id="qv-task-title"></div>
+      <div id="qv-focus-badge" class="hidden p-2 rounded-xl bg-emerald-950/60 border border-emerald-400/50 text-[11px] font-bold text-emerald-200">
+        🏅 ตรวจพบว่าคุณจับเวลา Focus Timer ครบแล้ว! รับโบนัส +10% EXP อัตโนมัติ
+      </div>
+
+      <form onsubmit="submitQuestVerify(event)" class="space-y-3">
+        <div class="space-y-1">
+          <label class="text-[11px] font-bold text-slate-200">📝 สรุปผลที่ทำสำเร็จ (อย่างน้อย 8 ตัวอักษร):</label>
+          <textarea id="qv-note-input" rows="2" required minlength="8" placeholder="เช่น เขียนสรุปบท 3 จบแล้ว, วิ่งครบ 5 กม. ใน 35 นาที..." class="w-full bg-obsidian border border-slate-700 focus:border-emerald-400 focus:outline-none rounded-xl p-2.5 text-xs text-white"></textarea>
+        </div>
+
+        <div class="p-2.5 rounded-xl bg-obsidian/70 border border-slate-800 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] text-slate-300">📸 แนบรูปหลักฐาน (ไม่บังคับ • แนบรับโบนัส <strong class="text-amber-300">+10% EXP</strong>)</span>
+          </div>
+          <input type="file" id="qv-photo-input" accept="image/*" capture="environment" onchange="handleVerifyPhotoUpload(event)" class="text-[10px] text-slate-300 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:bg-slate-800 file:text-amber-200 file:font-bold" />
+          <img id="qv-photo-preview" alt="หลักฐาน" class="hidden w-full max-h-36 object-cover rounded-xl border border-emerald-500/40" />
+        </div>
+
         <div class="flex gap-2">
-          <button type="button" onclick="closeSheet('quest-editor-sheet')" class="flex-1 touch-target rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">ยกเลิก</button>
-          <button type="submit" class="flex-1 touch-target rounded-xl bg-amber-500 text-obsidian text-xs font-extrabold">บันทึกเควสต์</button>
+          <button type="button" onclick="closeSheet('quest-verify-sheet')" class="flex-1 touch-target rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">ยังไม่เสร็จ</button>
+          <button type="submit" class="rpg-btn rpg-btn-emerald flex-1 touch-target text-xs">✅ ยืนยัน &amp; รับรางวัล</button>
         </div>
       </form>
-      <!-- Activity Memory Suggestions -->
-      <div id="qe-memory-wrap" class="pt-2.5 border-t border-slate-800 flex flex-col gap-2 min-h-0">
-        <div class="flex items-center justify-between">
-          <span class="text-[11px] font-bold text-amber-300">🧠 กิจกรรมที่เคยทำ (แตะเลือกหรือปักหมุด)</span>
-          <span id="qe-memory-count" class="text-[10px] text-slate-400 tabular-nums">0 รายการ</span>
-        </div>
-        <div id="qe-memory-list" class="space-y-1.5 max-h-[34dvh] overflow-y-auto pr-0.5"></div>
-      </div>
     </div>
   </div>
 
@@ -1067,11 +1180,21 @@
         <!-- 4 KPI Cards -->
         <div id="stats-kpi-grid" class="grid grid-cols-2 gap-2"></div>
 
-        <!-- 35-Day Heatmap -->
+        <!-- Real Monthly Calendar -->
         <div class="p-3 rounded-2xl bg-obsidian/80 border border-slate-800 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <h4 class="text-xs font-bold text-amber-200">🗓️ ปฏิทินความสม่ำเสมอ (35 วันล่าสุด)</h4>
-            <span class="text-[9px] text-slate-400">แตะวันเพื่อดูสรุป</span>
+          <div class="flex items-center justify-between gap-2">
+            <button type="button" onclick="changeStatsCalMonth(-1)" class="rpg-btn rpg-btn-slate rpg-btn-xs">◀</button>
+            <div class="text-center">
+              <h4 id="stats-cal-title" class="text-xs font-extrabold text-amber-200">ธันวาคม 2569</h4>
+              <p class="text-[9px] text-slate-400">แตะวันเพื่อดูสรุป &amp; บันทึก Main Quest</p>
+            </div>
+            <div class="flex items-center gap-1">
+              <button type="button" onclick="jumpStatsCalToday()" class="rpg-btn rpg-btn-wood rpg-btn-xs">วันนี้</button>
+              <button type="button" onclick="changeStatsCalMonth(1)" class="rpg-btn rpg-btn-slate rpg-btn-xs">▶</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-7 gap-1 text-center text-[9px] font-bold text-slate-400">
+            <span class="text-rose-300">อา</span><span>จ</span><span>อ</span><span>พ</span><span>พฤ</span><span>ศ</span><span class="text-sky-300">ส</span>
           </div>
           <div id="stats-heatmap-grid" class="grid grid-cols-7 gap-1.5"></div>
           <div class="flex items-center justify-between flex-wrap gap-1.5 pt-1 text-[9px] text-slate-400">
@@ -1083,6 +1206,9 @@
           </div>
           <div id="stats-day-detail" class="p-2.5 rounded-xl bg-obsidian border border-amber-500/25"></div>
         </div>
+
+        <!-- Monthly Summary Card -->
+        <div id="stats-monthly-summary" class="p-3 rounded-2xl bg-obsidian/80 border border-amber-500/30 space-y-2.5"></div>
 
         <!-- Trend Bar Chart -->
         <div class="p-3 rounded-2xl bg-obsidian/80 border border-slate-800 space-y-2.5">
@@ -1112,6 +1238,8 @@
   <!-- ==================== JAVASCRIPT CORE ENGINE ==================== -->
   <script src="js/config-data.js"></script>
   <script src="js/core.js"></script>
+  <script src="js/classes.js"></script>
+  <script src="js/quest-helper.js"></script>
   <script src="js/activity-memory.js"></script>
   <script src="js/avatar.js"></script>
   <script src="js/quests.js"></script>

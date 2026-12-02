@@ -39,10 +39,12 @@ const POTION_META = {
 RECIPES.forEach(r => { POTION_META[r.id] = { name: r.name, icon: r.icon, rarity: r.rarity, desc: r.desc }; });
 
 const AVATAR_CLASSES = [
+  { id: 'novice', name: 'ชาวบ้านฝึกหัด', role: 'จุดเริ่มต้น', icon: '🧑', robe: '#334155', trim: '#cbd5e1', accent: '#94a3b8' },
   { id: 'knight', name: 'อัศวิน', role: 'เกราะทมิฬ', icon: '⚔️', robe: '#1e293b', trim: '#cbd5e1', accent: '#991b1b' },
   { id: 'mage', name: 'จอมเวท', role: 'มนตราโบราณ', icon: '🔮', robe: '#2e1065', trim: '#c084fc', accent: '#7c3aed' },
   { id: 'alchemist', name: 'นักแปรธาตุ', role: 'เพลิงมรกต', icon: '⚗️', robe: '#064e3b', trim: '#34d399', accent: '#10b981' },
-  { id: 'archer', name: 'นักธนู', role: 'พรานเงา', icon: '🏹', robe: '#1a2e05', trim: '#a3e635', accent: '#65a30d' }
+  { id: 'archer', name: 'พรานเงา', role: 'พรานเงา', icon: '🏹', robe: '#1a2e05', trim: '#a3e635', accent: '#65a30d' },
+  { id: 'grand_alchemist', name: 'มหาปราชญ์แปรธาตุ', role: 'ตำนาน 6 ธาตุ', icon: '👑', robe: '#451a03', trim: '#fde047', accent: '#f59e0b' }
 ];
 
 const COSMETICS = {
@@ -173,10 +175,13 @@ function getInitialState() {
     activeBuffs: { expMult: 1.0, goldMult: 1.0, ironSkin: false, hourglass: false },
 
     avatar: {
-      classId: 'alchemist',
+      classId: 'novice',
       equipped: { headgear: 'goggles', weapon: 'default', frame: 'wood', aura: 'none' },
       unlocked: { headgear: ['none', 'goggles'], weapon: ['default'], frame: ['wood'], aura: ['none'] }
     },
+    subClassId: null,
+    stats: { str: 0, int: 0, arc: 0, dis: 0, agi: 0, luk: 0 },
+    classLevels: { knight: 0, mage: 0, alchemist: 0, archer: 0, grand_alchemist: 0 },
 
     lootBoxes: { common: 1, rare: 1, epic: 0, legendary: 0 },
     ingredients: { herb: 3, water: 3, glowshroom: 2, mana_crystal: 2, golden_honey: 1, dragon_scale: 1, moonflower: 0, phoenix_feather: 0, stardust: 0 },
@@ -187,13 +192,13 @@ function getInitialState() {
     },
 
     tasks: [
-      { id: 't-m1', type: 'main', title: 'ทำภารกิจสำคัญที่สุดของวันนี้ให้สำเร็จ 1 อย่าง', completed: false, carryOver: 0, cursed: false, awardedExp: 0, awardedGold: 0 },
-      { id: 't-s1', type: 'side', title: 'เคลียร์งานรองและอัปเดตความคืบหน้า', completed: false, carryOver: 0, cursed: false, awardedExp: 0, awardedGold: 0 },
-      { id: 't-s2', type: 'side', title: 'ทบทวนเอกสารและวางแผนงานพรุ่งนี้', completed: false, carryOver: 2, cursed: false, awardedExp: 0, awardedGold: 0 },
-      { id: 't-s3', type: 'side', title: 'สะสางงานดอง (ลองแตะ Cursed เพื่อทดสอบ x2 EXP)', completed: false, carryOver: 0, cursed: false, awardedExp: 0, awardedGold: 0 },
-      { id: 't-e1', type: 'errand', title: 'ตอบข้อความสำคัญที่ค้างไว้', completed: false, carryOver: 0, cursed: false, awardedExp: 0, awardedGold: 0 },
-      { id: 't-e2', type: 'errand', title: 'จัดโต๊ะทำงาน 5 นาที', completed: false, carryOver: 0, cursed: false, awardedExp: 0, awardedGold: 0 },
-      { id: 't-h1', type: 'habit', title: 'ออกกำลังกายอย่างน้อย 20 นาที', completed: false, carryOver: 0, cursed: false, awardedExp: 0, awardedGold: 0 }
+      { id: 't-m1', type: 'main', category: 'work', title: 'ทำภารกิจสำคัญที่สุดของวันนี้ให้สำเร็จ 1 อย่าง', completed: false, carryOver: 0, cursed: false, awardedExp: 0, awardedGold: 0, awardedStat: 0, createdAt: Date.now() - 600000 },
+      { id: 't-s1', type: 'side', category: 'work', title: 'เคลียร์งานรองและอัปเดตความคืบหน้า', completed: false, carryOver: 0, cursed: false, awardedExp: 0, awardedGold: 0, awardedStat: 0, createdAt: Date.now() - 600000 },
+      { id: 't-s2', type: 'side', category: 'study', title: 'ทบทวนเอกสารและวางแผนงานพรุ่งนี้', completed: false, carryOver: 2, cursed: false, awardedExp: 0, awardedGold: 0, awardedStat: 0, createdAt: Date.now() - 600000 },
+      { id: 't-s3', type: 'side', category: 'work', title: 'สะสางงานดอง (ลองแตะ Cursed เพื่อทดสอบ x2 EXP)', completed: false, carryOver: 0, cursed: false, awardedExp: 0, awardedGold: 0, awardedStat: 0, createdAt: Date.now() - 600000 },
+      { id: 't-e1', type: 'errand', category: 'work', title: 'ตอบข้อความสำคัญที่ค้างไว้', completed: false, carryOver: 0, cursed: false, awardedExp: 0, awardedGold: 0, awardedStat: 0, createdAt: Date.now() - 600000 },
+      { id: 't-e2', type: 'errand', category: 'life', title: 'จัดโต๊ะทำงาน 5 นาที', completed: false, carryOver: 0, cursed: false, awardedExp: 0, awardedGold: 0, awardedStat: 0, createdAt: Date.now() - 600000 },
+      { id: 't-h1', type: 'habit', category: 'health', title: 'ออกกำลังกายอย่างน้อย 20 นาที', completed: false, carryOver: 0, cursed: false, awardedExp: 0, awardedGold: 0, awardedStat: 0, createdAt: Date.now() - 600000 }
     ],
 
     ledger: {

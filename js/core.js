@@ -118,6 +118,9 @@ function loadState() {
       totalFocusMinutes: parsed.totalFocusMinutes || 0,
       activityMemory: Array.isArray(parsed.activityMemory) ? parsed.activityMemory : [],
       dailyHistory: (parsed.dailyHistory && typeof parsed.dailyHistory === 'object') ? parsed.dailyHistory : {},
+      stats: { ...base.stats, ...(parsed.stats || {}) },
+      classLevels: { ...base.classLevels, ...(parsed.classLevels || {}) },
+      subClassId: parsed.subClassId !== undefined ? parsed.subClassId : null,
       settings: { ...base.settings, ...(parsed.settings || {}) },
       activeBuffs: { ...base.activeBuffs, ...(parsed.activeBuffs || {}) },
       ledger: { ...base.ledger, ...(parsed.ledger || {}) },
@@ -203,7 +206,18 @@ function getTotalExpMult(isMain = false) {
   let addPct = getStreakBonusPct() / 100;
   if (isMain && (state.earlyBird || state.activeBuffs.hourglass)) addPct += 0.25;
   if (state.wellRestedBuff) addPct += 0.15;
+  if (typeof getEffectiveClassBonuses === 'function') {
+    addPct += (getEffectiveClassBonuses().expPct || 0) / 100;
+  }
   return (1 + addPct) * (state.activeBuffs.expMult || 1);
+}
+
+function getTotalGoldMult() {
+  let addPct = 0;
+  if (typeof getEffectiveClassBonuses === 'function') {
+    addPct += (getEffectiveClassBonuses().goldPct || 0) / 100;
+  }
+  return (1 + addPct) * (state.activeBuffs.goldMult || 1);
 }
 
 function gainExp(amount) {

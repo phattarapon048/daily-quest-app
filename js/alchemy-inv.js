@@ -191,7 +191,36 @@ function revealLootBox() {
   render();
 }
 
-function selectAvatarClass(cid) { state.avatar.classId = cid; saveState(); render(); }
+function selectAvatarClass(cid) {
+  ensureStatsAndClasses();
+  if (cid === 'novice') {
+    showToast('🧑 ชาวบ้านฝึกหัด คือจุดเริ่มต้น — เมื่อปลดล็อกอาชีพแล้วระบบจะเลื่อนขั้นให้อัตโนมัติ', 'info');
+    return;
+  }
+  const lv = state.classLevels[cid] || 0;
+  const rule = CLASS_RULES[cid];
+  if (!rule) return;
+  if (lv <= 0) {
+    showToast(`🔒 ยังไม่ปลดล็อก ${rule.icon} ${rule.name} (เงื่อนไข: ${rule.reqText})`, 'danger');
+    return;
+  }
+  const mainId = state.avatar.classId || 'novice';
+  const mainLv = mainId === 'novice' ? 0 : (state.classLevels[mainId] || 0);
+  if (cid === mainId) {
+    showToast(`👑 ${rule.icon} ${rule.name} Lv.${lv} เป็นอาชีพหลักของคุณอยู่แล้ว`, 'info');
+    return;
+  }
+  if (lv >= mainLv) {
+    state.avatar.classId = cid;
+    syncClassProgression(true);
+    playSfx('click');
+    saveState();
+    render();
+    showToast(`✨ สลับอาชีพหลักเป็น ${rule.icon} ${rule.name} Lv.${lv}!`, 'gold');
+  } else {
+    showToast(`⚔️ ปั้น ${rule.icon} ${rule.name} ให้เกิน Lv.${mainLv} เพื่อเลื่อนขึ้นเป็นอาชีพหลักแทนที่!`, 'info');
+  }
+}
 function equipCosmetic(slot, id) {
   if (!state.avatar.unlocked[slot].includes(id)) { showToast('ยังไม่ปลดล็อก! เปิดกล่องสุ่มเพื่อหาเพิ่ม', 'danger'); return; }
   state.avatar.equipped[slot] = id;

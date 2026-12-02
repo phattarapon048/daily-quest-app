@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dq135-pwa-v1';
+const CACHE_NAME = 'dq135-pwa-v2';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -9,6 +9,8 @@ const CORE_ASSETS = [
   './icons/icon-512.png',
   './js/config-data.js',
   './js/core.js',
+  './js/classes.js',
+  './js/quest-helper.js',
   './js/activity-memory.js',
   './js/avatar.js',
   './js/quests.js',
