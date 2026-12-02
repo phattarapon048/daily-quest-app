@@ -1,0 +1,416 @@
+* { -webkit-tap-highlight-color: transparent; }
+body {
+  background-color: #0b0e15;
+  background-image:
+    radial-gradient(circle at 18% 12%, rgba(245, 158, 11, 0.14), transparent 36%),
+    radial-gradient(circle at 84% 18%, rgba(124, 58, 237, 0.12), transparent 38%),
+    radial-gradient(circle at 50% 88%, rgba(180, 83, 9, 0.14), transparent 45%),
+    linear-gradient(180deg, #0d111a 0%, #151b26 100%);
+  color: #f3f4f6;
+  font-family: 'Prompt', 'Kanit', sans-serif;
+  overscroll-behavior-y: none;
+}
+
+.font-fantasy { font-family: 'Cinzel', 'Prompt', serif; }
+.tabular-nums { font-variant-numeric: tabular-nums; }
+
+/* Mobile App Shell on Desktop */
+.app-shell {
+  max-width: 440px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(36, 45, 66, 0.55), transparent 50%),
+    linear-gradient(180deg, #10141d 0%, #171d29 55%, #0e121b 100%);
+  position: relative;
+  box-shadow: 0 0 80px rgba(0, 0, 0, 0.95);
+}
+@media (min-width: 460px) {
+  .app-shell {
+    border-left: 2px solid #2e241b;
+    border-right: 2px solid #2e241b;
+  }
+}
+
+/* Sticky Armored Top Hero HUD */
+.armored-hud {
+  background:
+    linear-gradient(180deg, #222a3a 0%, #141925 65%, #0f131d 100%);
+  border-bottom: 2px solid #967238;
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.78),
+    inset 0 1px 0 rgba(254, 240, 138, 0.22),
+    inset 0 -2px 6px rgba(0, 0, 0, 0.7);
+}
+
+/* Brushed-Steel & Gold Metallic Circular Avatar Frame */
+.avatar-ring {
+  border-radius: 9999px;
+  padding: 3px;
+  background: conic-gradient(from 135deg, #facc15, #9a6e24, #64748b, #e2e8f0, #9a6e24, #facc15);
+  box-shadow:
+    0 0 16px rgba(56, 189, 248, 0.32),
+    0 5px 12px rgba(0, 0, 0, 0.75),
+    inset 0 0 4px rgba(0, 0, 0, 0.8);
+}
+.level-shield-badge {
+  background: linear-gradient(180deg, #475569 0%, #1e293b 60%, #0f172a 100%);
+  border: 1.5px solid #e5b84b;
+  clip-path: polygon(50% 0%, 100% 20%, 100% 72%, 50% 100%, 0% 72%, 0% 20%);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.8);
+}
+
+/* Glossy Beveled Glass RPG Bars */
+.rpg-bar-track {
+  background: linear-gradient(180deg, #070a10 0%, #161c2a 100%);
+  border: 1.5px solid #475569;
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.9),
+    0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.rpg-bar-hp {
+  background: linear-gradient(180deg, #ff7b89 0%, #dc2626 42%, #991b1b 85%, #7f1d1d 100%);
+  box-shadow: 0 0 12px rgba(220, 38, 38, 0.65);
+  position: relative;
+}
+.rpg-bar-exp {
+  background: linear-gradient(180deg, #d8b4fe 0%, #7c3aed 45%, #5b21b6 85%, #3b0764 100%);
+  box-shadow: 0 0 12px rgba(139, 92, 246, 0.6);
+  position: relative;
+}
+.rpg-bar-hp::after, .rpg-bar-exp::after {
+  content: '';
+  position: absolute;
+  top: 1px; left: 2px; right: 2px; height: 42%;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0.04) 100%);
+  pointer-events: none;
+}
+
+/* Carved Dark Oak Tavern Notice Board */
+.tavern-board {
+  background:
+    radial-gradient(circle at 8% 4%, rgba(251, 191, 36, 0.22), transparent 28%),
+    radial-gradient(circle at 92% 4%, rgba(245, 158, 11, 0.22), transparent 28%),
+    radial-gradient(circle at 90% 94%, rgba(245, 158, 11, 0.2), transparent 30%),
+    repeating-linear-gradient(90deg, rgba(255, 210, 140, 0.018) 0px, rgba(255, 210, 140, 0.018) 2px, transparent 2px, transparent 14px),
+    linear-gradient(180deg, #1b1411 0%, #121015 50%, #181310 100%);
+  border: 6px solid #3c2616;
+  box-shadow:
+    inset 0 0 0 2px #6b4627,
+    inset 0 0 24px rgba(0, 0, 0, 0.85),
+    0 14px 34px rgba(0, 0, 0, 0.85);
+  position: relative;
+}
+
+.wood-header-beam {
+  background:
+    repeating-linear-gradient(0deg, rgba(0,0,0,0.14) 0px, rgba(0,0,0,0.14) 2px, transparent 2px, transparent 7px),
+    linear-gradient(180deg, #4f331e 0%, #311f12 65%, #23150c 100%);
+  border-bottom: 2px solid #8c6239;
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(254, 240, 138, 0.22);
+}
+
+/* Iron Corner Studs */
+.iron-stud {
+  width: 9px; height: 9px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 35%, #cbd5e1 0%, #475569 55%, #0f172a 100%);
+  border: 1px solid #1e293b;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+
+/* Weathered Aged Parchment Quest Cards */
+.parchment-quest {
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255, 248, 228, 0.35) 0%, rgba(168, 121, 61, 0.18) 100%),
+    linear-gradient(155deg, #efe0be 0%, #e1c693 52%, #cca56b 100%);
+  border: 1.5px solid #7d5428;
+  color: #2b1a0e;
+  box-shadow:
+    0 5px 12px rgba(0, 0, 0, 0.55),
+    inset 0 0 16px rgba(107, 63, 21, 0.38),
+    inset 0 1px 0 rgba(255, 250, 235, 0.8);
+  position: relative;
+}
+.parchment-quest::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0.14;
+  pointer-events: none;
+  filter: url(#parchment-grain);
+}
+.parchment-quest-done {
+  background: linear-gradient(155deg, #d6ccb4 0%, #bfb395 100%);
+  border: 1.5px solid #597253;
+  color: #463a2b;
+  box-shadow: inset 0 0 12px rgba(50, 40, 25, 0.35);
+  opacity: 0.9;
+  position: relative;
+}
+.parchment-quest-cursed {
+  background: linear-gradient(155deg, #ebd6f7 0%, #d4afea 55%, #b684d8 100%);
+  border: 1.5px solid #7c3aed;
+  color: #241038;
+  box-shadow: 0 0 16px rgba(168, 85, 247, 0.5), inset 0 0 14px rgba(88, 28, 135, 0.35);
+  position: relative;
+}
+
+/* Sculpted Iron Checkbox */
+.sculpted-chk {
+  width: 28px; height: 28px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #273044 0%, #111622 100%);
+  border: 2px solid #78552b;
+  box-shadow:
+    0 3px 0 #3f2814,
+    inset 0 2px 4px rgba(0, 0, 0, 0.85),
+    0 1px 0 rgba(255, 255, 255, 0.35);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, border-color 0.15s ease;
+}
+.sculpted-chk:hover { border-color: #eab308; }
+.sculpted-chk:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #3f2814, inset 0 2px 4px rgba(0, 0, 0, 0.85);
+}
+
+/* 3D Tactile RPG Game Button System (Unmistakably Clickable vs Flat Tags) */
+.rpg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  font-weight: 800;
+  border-radius: 0.7rem;
+  position: relative;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+.rpg-btn:hover:not(:disabled) { filter: brightness(1.08); }
+.rpg-btn:active:not(:disabled) { transform: translateY(2px); }
+.rpg-btn:disabled { opacity: 0.45; cursor: not-allowed; filter: grayscale(0.4); }
+
+.rpg-btn-gold {
+  background: linear-gradient(180deg, #fde047 0%, #eab308 55%, #ca8a04 100%);
+  color: #1f1206;
+  border: 1.5px solid #fef08a;
+  box-shadow: 0 3px 0 #854d0e, 0 5px 12px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+.rpg-btn-gold:active:not(:disabled) { box-shadow: 0 1px 0 #854d0e, inset 0 1px 2px rgba(0, 0, 0, 0.25); }
+
+.rpg-btn-emerald {
+  background: linear-gradient(180deg, #34d399 0%, #10b981 55%, #047857 100%);
+  color: #ffffff;
+  border: 1.5px solid #6ee7b7;
+  box-shadow: 0 3px 0 #064e3b, 0 5px 12px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+.rpg-btn-emerald:active:not(:disabled) { box-shadow: 0 1px 0 #064e3b, inset 0 1px 2px rgba(0, 0, 0, 0.3); }
+
+.rpg-btn-purple {
+  background: linear-gradient(180deg, #a855f7 0%, #7c3aed 55%, #5b21b6 100%);
+  color: #ffffff;
+  border: 1.5px solid #d8b4fe;
+  box-shadow: 0 3px 0 #3b0764, 0 5px 12px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.rpg-btn-purple:active:not(:disabled) { box-shadow: 0 1px 0 #3b0764, inset 0 1px 2px rgba(0, 0, 0, 0.3); }
+
+.rpg-btn-crimson {
+  background: linear-gradient(180deg, #f87171 0%, #dc2626 55%, #991b1b 100%);
+  color: #ffffff;
+  border: 1.5px solid #fca5a5;
+  box-shadow: 0 3px 0 #450a0a, 0 5px 12px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.rpg-btn-crimson:active:not(:disabled) { box-shadow: 0 1px 0 #450a0a, inset 0 1px 2px rgba(0, 0, 0, 0.3); }
+
+.rpg-btn-wood {
+  background: linear-gradient(180deg, #6b4423 0%, #4a2d16 60%, #331e0e 100%);
+  color: #fef08a;
+  border: 1.5px solid #b88746;
+  box-shadow: 0 3px 0 #1f1108, 0 4px 10px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(254, 240, 138, 0.3);
+}
+.rpg-btn-wood:active:not(:disabled) { box-shadow: 0 1px 0 #1f1108, inset 0 1px 2px rgba(0, 0, 0, 0.4); }
+
+.rpg-btn-slate {
+  background: linear-gradient(180deg, #475569 0%, #334155 58%, #1e293b 100%);
+  color: #f1f5f9;
+  border: 1.5px solid #94a3b8;
+  box-shadow: 0 3px 0 #0f172a, 0 4px 10px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+.rpg-btn-slate:active:not(:disabled) { box-shadow: 0 1px 0 #0f172a, inset 0 1px 2px rgba(0, 0, 0, 0.4); }
+
+.rpg-btn-sm { padding: 0.35rem 0.65rem; font-size: 11px; border-radius: 0.6rem; }
+.rpg-btn-xs { padding: 0.28rem 0.55rem; font-size: 10px; border-radius: 0.5rem; }
+
+/* Recessed Static Status Plaque (So tags clearly look non-clickable) */
+.status-plaque {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.15rem 0.45rem;
+  border-radius: 9999px;
+  background: rgba(10, 14, 22, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.7);
+  font-size: 9px;
+  font-weight: 700;
+}
+
+/* Floating RPG Combat/Reward Text */
+@keyframes floatUpRPG {
+  0% { transform: translate(-50%, 8px) scale(0.85); opacity: 0; }
+  18% { transform: translate(-50%, -8px) scale(1.1); opacity: 1; }
+  80% { transform: translate(-50%, -44px) scale(1); opacity: 1; }
+  100% { transform: translate(-50%, -62px) scale(0.95); opacity: 0; }
+}
+.rpg-float-text {
+  position: fixed;
+  left: 50%;
+  top: 42%;
+  z-index: 95;
+  pointer-events: none;
+  font-weight: 800;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95), 0 0 12px rgba(0, 0, 0, 0.75);
+  animation: floatUpRPG 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Glowing Gold & Dark-Slate End Day Banner */
+.end-day-banner {
+  background:
+    linear-gradient(180deg, #33415c 0%, #1c263b 52%, #121928 100%);
+  border: 2px solid #facc15;
+  box-shadow:
+    0 4px 0 #78350f,
+    0 0 24px rgba(245, 158, 11, 0.38),
+    inset 0 1px 0 rgba(254, 240, 138, 0.55),
+    inset 0 -3px 8px rgba(0, 0, 0, 0.7);
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+.end-day-banner:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #78350f, 0 0 14px rgba(245, 158, 11, 0.3);
+}
+
+/* Carved Stone Bottom Navigation Bar */
+.stone-nav {
+  background:
+    linear-gradient(180deg, #2b2a33 0%, #191a22 50%, #101117 100%);
+  border-top: 2px solid #8f6b35;
+  box-shadow:
+    0 -10px 28px rgba(0, 0, 0, 0.85),
+    inset 0 1px 0 rgba(254, 240, 138, 0.22);
+}
+.stone-slot {
+  background: linear-gradient(180deg, #262938 0%, #151722 100%);
+  border: 1px solid #3f4458;
+  box-shadow: 0 3px 0 #090a0f, inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+.stone-slot:active { transform: translateY(2px); box-shadow: 0 1px 0 #090a0f; }
+.stone-slot-active {
+  background: linear-gradient(180deg, #423421 0%, #241b12 100%);
+  border: 1.5px solid #facc15;
+  box-shadow:
+    0 3px 0 #694511,
+    0 0 14px rgba(234, 179, 8, 0.38),
+    inset 0 1px 0 rgba(254, 240, 138, 0.45);
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+.stone-slot-active:active { transform: translateY(2px); box-shadow: 0 1px 0 #694511; }
+
+/* Guild Panels, Cards, & Interactive Utilities */
+.guild-panel {
+  background: linear-gradient(180deg, #1b202e 0%, #121621 100%);
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.parchment-card {
+  background: linear-gradient(180deg, rgba(46, 36, 26, 0.9) 0%, rgba(28, 22, 18, 0.95) 100%);
+  border: 1px solid rgba(212, 175, 55, 0.35);
+}
+.hero-stage {
+  background:
+    radial-gradient(circle at 50% 35%, rgba(234, 179, 8, 0.16), transparent 55%),
+    linear-gradient(180deg, #1c2233 0%, #0f131d 100%);
+  border: 1.5px solid rgba(212, 175, 55, 0.4);
+  box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.75);
+}
+.equip-slot {
+  background: linear-gradient(180deg, #212738 0%, #141824 100%);
+  border: 1px solid #374151;
+}
+.equip-slot-active {
+  background: linear-gradient(180deg, #3c2f1b 0%, #21190f 100%);
+  border: 1.5px solid #facc15;
+  box-shadow: 0 0 12px rgba(250, 204, 21, 0.28);
+}
+.touch-target {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* Animations */
+@keyframes flameFlicker {
+  0%, 100% { transform: scale(1) rotate(-1deg); opacity: 0.95; }
+  50% { transform: scale(1.08, 0.94) rotate(2deg); opacity: 1; }
+}
+.flame-flicker { animation: flameFlicker 1.4s ease-in-out infinite; transform-origin: center bottom; }
+
+@keyframes cauldronBubble {
+  0% { transform: translateY(4px) scale(0.7); opacity: 0; }
+  40% { opacity: 0.9; }
+  100% { transform: translateY(-14px) scale(1.15); opacity: 0; }
+}
+.cauldron-bubble { animation: cauldronBubble 1.8s ease-in-out infinite; }
+
+@keyframes auraPulse {
+  0%, 100% { opacity: 0.65; transform: scale(0.98); }
+  50% { opacity: 1; transform: scale(1.03); }
+}
+.aura-pulse { animation: auraPulse 2.4s ease-in-out infinite; transform-origin: center; }
+
+@keyframes criticalPulse {
+  0%, 100% { filter: drop-shadow(0 0 2px rgba(239, 68, 68, 0.4)); }
+  50% { filter: drop-shadow(0 0 10px rgba(239, 68, 68, 0.95)); }
+}
+.critical-pulse { animation: criticalPulse 1.1s ease-in-out infinite; }
+
+@keyframes sheetUp {
+  from { transform: translateY(28px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.sheet-enter { animation: sheetUp 0.22s ease-out; }
+
+@keyframes toastIn {
+  from { transform: translateY(-10px) scale(0.95); opacity: 0; }
+  to { transform: translateY(0) scale(1); opacity: 1; }
+}
+.toast-enter { animation: toastIn 0.2s ease-out; }
+
+@keyframes burstIn {
+  0% { transform: scale(0.85); opacity: 0; }
+  70% { transform: scale(1.04); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.animate-burst { animation: burstIn 0.35s ease-out; }
+
+@keyframes boxShake {
+  0%, 100% { transform: rotate(0deg); }
+  20% { transform: rotate(-7deg) scale(1.05); }
+  40% { transform: rotate(7deg) scale(1.05); }
+  60% { transform: rotate(-5deg); }
+  80% { transform: rotate(5deg); }
+}
+.animate-shake { animation: boxShake 1.4s ease-in-out infinite; }
