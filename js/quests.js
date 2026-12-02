@@ -46,6 +46,7 @@ function openQuestEditor(type, editId = null) {
   const existing = editId ? state.tasks.find(t => t.id === editId) : null;
   document.getElementById('qe-input').value = existing ? existing.title : '';
   document.getElementById('quest-editor-sheet').classList.remove('hidden');
+  if (typeof renderQuestMemorySuggestions === 'function') renderQuestMemorySuggestions();
   setTimeout(() => document.getElementById('qe-input').focus(), 100);
 }
 
@@ -59,6 +60,7 @@ function saveQuestEditor(e) {
   } else {
     state.tasks.push({ id: 't-' + Date.now(), type: questEditorCtx.type, title, completed: false, carryOver: 0, cursed: false, awardedExp: 0, awardedGold: 0 });
   }
+  if (typeof recordActivityMemory === 'function') recordActivityMemory(title, questEditorCtx.type, 0);
   closeSheet('quest-editor-sheet');
   saveState();
   render();
@@ -81,6 +83,7 @@ function toggleTask(taskId) {
     playSfx('complete');
     spawnFloatingText(`+${earnedExp} EXP  +${earnedGold} G`, 'text-amber-300 text-base');
     gainExp(earnedExp);
+    if (typeof recordActivityMemory === 'function') recordActivityMemory(task.title, task.type, 1);
     addLog(`✅ สำเร็จ "${task.title}" (+${earnedExp} EXP, +${earnedGold}G)`, 'success');
     showToast(`+${earnedExp} EXP | +${earnedGold}G`, 'gold');
 

@@ -246,7 +246,12 @@ function renderQuestGroup(type, quota) {
               ${t.cursed && !t.completed ? '<span class="inline-block mt-1 px-1.5 py-0.5 rounded-full bg-purple-950/90 border border-purple-400/50 text-purple-100 text-[8px] font-bold">CURSED x2 EXP</span>' : ''}
             </div>
           </button>
-          ${!t.completed ? `<button onclick="openQuestEditor('${type}', '${t.id}')" class="rpg-btn rpg-btn-wood !px-2 !py-1 text-[10px] shrink-0" title="แก้ไขเควสต์">✎</button>` : waxSealSvg}
+          ${!t.completed ? `
+            <div class="flex items-center gap-1 shrink-0">
+              <button onclick="openFocusTimerSheet('${t.id}')" class="rpg-btn rpg-btn-emerald !px-2 !py-1 text-[10px]" title="จับเวลาโฟกัสเควสต์นี้">⏱️</button>
+              <button onclick="openQuestEditor('${type}', '${t.id}')" class="rpg-btn rpg-btn-wood !px-2 !py-1 text-[10px]" title="แก้ไขเควสต์">✎</button>
+            </div>
+          ` : waxSealSvg}
         </div>
 
         <div class="flex items-center justify-between gap-1.5 pt-2 border-t border-[#8b6234]/35 flex-wrap">
@@ -397,12 +402,20 @@ function renderLogList() {
 
 // ==================== BOOT & FOCUS DETECTION ====================
 window.addEventListener('DOMContentLoaded', () => {
+  if (typeof seedActivityMemoryFromTasks === 'function') seedActivityMemoryFromTasks();
   switchMainTab('quests');
   switchAlchemySubTab('cauldron');
   switchInvSubTab('bag');
   checkAutoNewDay();
+  if (typeof renderFocusTimerUI === 'function') renderFocusTimerUI();
+
+  // Register PWA Service Worker when served over HTTP(S)
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
 });
 
 window.addEventListener('focus', () => {
   checkAutoNewDay();
+  if (typeof syncFocusTimerTick === 'function') syncFocusTimerTick();
 });

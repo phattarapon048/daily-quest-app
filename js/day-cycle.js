@@ -197,6 +197,9 @@ function executeDayClose(targetNextDateYMD, gapDays = 1, useAutoPassForSkipped =
     state.streak = p.nextStreak;
   }
 
+  // Record Daily History Snapshot before advancing date
+  if (typeof recordDaySnapshot === 'function') recordDaySnapshot(p);
+
   // Handle multi-day skipped days if gapDays > 1
   if (gapDays > 1 && state.restMode !== 'vacation') {
     const skipped = gapDays - 1;
@@ -214,6 +217,7 @@ function executeDayClose(targetNextDateYMD, gapDays = 1, useAutoPassForSkipped =
   const keepVac = state.restMode === 'vacation';
   state.activeDate = targetNextDateYMD;
   state.dayCount += gapDays;
+  state.focusMinutesToday = 0;
   state.wellRestedBuff = wasFixed;
   state.restMode = keepVac ? 'vacation' : null;
   state.restHealUsedToday = false;

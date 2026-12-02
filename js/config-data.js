@@ -158,6 +158,9 @@ function getInitialState() {
     maxHp: 100,
     gold: 120,
     streak: 0,
+    bestStreak: 0,
+    focusMinutesToday: 0,
+    totalFocusMinutes: 0,
     tavernPassesFree: 2,
     earlyBird: false,
     restMode: null,
@@ -223,6 +226,9 @@ function getInitialState() {
 
     logs: [
       { dateStr: formatThaiShortDate(todayYMD), time: getNowTime(), text: 'ยินดีต้อนรับสู่กิลด์ Grand Alchemist! ตั้งระบบตัดวันอัตโนมัติ 04:00 น. เรียบร้อย', type: 'level' }
-    ]
+    ],
+
+    activityMemory: [],
+    dailyHistory: {}
   };
 }

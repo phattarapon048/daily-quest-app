@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="35%" r="70%">
+      <stop offset="0%" stop-color="#263147"/>
+      <stop offset="60%" stop-color="#121724"/>
+      <stop offset="100%" stop-color="#090c14"/>
+    </radialGradient>
+    <linearGradient id="goldRing" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="45%" stop-color="#eab308"/>
+      <stop offset="100%" stop-color="#92400e"/>
+    </linearGradient>
+    <radialGradient id="potion" cx="40%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#a7f3d0"/>
+      <stop offset="50%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#065f46"/>
+    </radialGradient>
+    <linearGradient id="blade" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fef9c3"/>
+      <stop offset="55%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="256" cy="256" r="214" fill="none" stroke="url(#goldRing)" stroke-width="14"/>
+  <circle cx="256" cy="256" r="192" fill="none" stroke="#facc15" stroke-opacity="0.28" stroke-width="3" stroke-dasharray="10 10"/>
+  <!-- Crossed Golden Sword behind flask -->
+  <path d="M124 388 L362 150 L392 120 L362 180 L154 388 Z" fill="url(#blade)" opacity="0.92"/>
+  <line x1="128" y1="342" x2="178" y2="392" stroke="#fde047" stroke-width="18" stroke-linecap="round"/>
+  <!-- Glowing Emerald Alchemy Flask -->
+  <rect x="218" y="108" width="76" height="34" rx="10" fill="#b45309" stroke="#fde047" stroke-width="5"/>
+  <path d="M214 142 H298 V192 L354 314 C372 354 344 398 300 398 H212 C168 398 140 354 158 314 L214 192 Z" fill="#0f172a" fill-opacity="0.72" stroke="#e2e8f0" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M174 282 L338 282 L348 314 C362 348 338 386 300 386 H212 C174 386 150 348 164 314 Z" fill="url(#potion)"/>
+  <circle cx="228" cy="336" r="15" fill="#d1fae5" opacity="0.85"/>
+  <circle cx="278" cy="316" r="10" fill="#d1fae5" opacity="0.75"/>
+  <circle cx="256" cy="256" r="8" fill="#6ee7b7" opacity="0.8"/>
+  <!-- Star Sparkles -->
+  <polygon points="154,158 162,178 182,186 162,194 154,214 146,194 126,186 146,178" fill="#fef08a"/>
+  <polygon points="366,246 372,260 386,266 372,272 366,286 360,272 346,266 360,260" fill="#fde047"/>
+</svg>

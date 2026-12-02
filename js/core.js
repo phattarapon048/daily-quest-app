@@ -113,6 +113,11 @@ function loadState() {
     return {
       ...base,
       ...parsed,
+      bestStreak: Math.max(parsed.bestStreak || 0, parsed.streak || 0),
+      focusMinutesToday: parsed.focusMinutesToday || 0,
+      totalFocusMinutes: parsed.totalFocusMinutes || 0,
+      activityMemory: Array.isArray(parsed.activityMemory) ? parsed.activityMemory : [],
+      dailyHistory: (parsed.dailyHistory && typeof parsed.dailyHistory === 'object') ? parsed.dailyHistory : {},
       settings: { ...base.settings, ...(parsed.settings || {}) },
       activeBuffs: { ...base.activeBuffs, ...(parsed.activeBuffs || {}) },
       ledger: { ...base.ledger, ...(parsed.ledger || {}) },
@@ -148,6 +153,7 @@ function escapeHtml(str) {
 function closeSheet(id) {
   document.getElementById(id)?.classList.add('hidden');
   if (id === 'catchup-modal') isCatchupOpen = false;
+  if (id === 'focus-timer-sheet' && typeof renderFocusTimerUI === 'function') renderFocusTimerUI();
 }
 
 function showToast(msg, type = 'info') {
