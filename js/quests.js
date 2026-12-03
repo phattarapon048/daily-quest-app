@@ -24,13 +24,23 @@ function switchAlchemySubTab(sub) {
 }
 
 function switchInvSubTab(sub) {
+  // Legacy helper kept for compatibility — avatar now has its own main tab
+  if (sub === 'avatar') switchMainTab('avatar');
+  else switchMainTab('inventory');
+}
+
+let currentTownSub = 'rewards';
+function switchTownSubTab(sub) {
   playSfx('click');
-  currentInvSub = sub;
-  document.getElementById('inv-panel-bag').classList.toggle('hidden', sub !== 'bag');
-  document.getElementById('inv-panel-avatar').classList.toggle('hidden', sub !== 'avatar');
-  document.getElementById('inv-seg-bag').className = sub === 'bag' ? 'rpg-btn rpg-btn-gold touch-target text-xs' : 'touch-target rounded-lg text-xs font-bold transition text-slate-400';
-  document.getElementById('inv-seg-avatar').className = sub === 'avatar' ? 'rpg-btn rpg-btn-gold touch-target text-xs' : 'touch-target rounded-lg text-xs font-bold transition text-slate-400';
-  renderInventory();
+  currentTownSub = sub;
+  document.getElementById('town-panel-rewards')?.classList.toggle('hidden', sub !== 'rewards');
+  document.getElementById('town-panel-inn')?.classList.toggle('hidden', sub !== 'inn');
+  const btnR = document.getElementById('town-seg-rewards');
+  const btnI = document.getElementById('town-seg-inn');
+  if (btnR) btnR.className = sub === 'rewards' ? 'rpg-btn rpg-btn-gold touch-target text-xs' : 'touch-target rounded-lg text-xs font-bold transition text-slate-400';
+  if (btnI) btnI.className = sub === 'inn' ? 'rpg-btn rpg-btn-emerald touch-target text-xs' : 'touch-target rounded-lg text-xs font-bold transition text-slate-400';
+  renderRewards();
+  renderInn();
 }
 
 // ==================== QUEST ACTIONS ====================
@@ -214,22 +224,25 @@ function completeTaskCore(taskId, verifiedBonus = false) {
   const baseMap = { main: { exp: 100, gold: 50 }, side: { exp: 40, gold: 20 }, errand: { exp: 15, gold: 5 }, habit: { exp: 10, gold: 5 } };
   const base = baseMap[task.type];
 
+  const cat = task.category || (typeof detectQuestCategory === 'function' ? (detectQuestCategory(task.title).category || 'general') : 'general');
+  task.category = cat;
+  const isUnknownCat = cat === 'general';
+  const unknownMult = isUnknownCat ? 0.5 : 1.0;
+
   const baseExp = task.cursed ? base.exp * 2 : base.exp;
   const verifyMult = verifiedBonus ? 1.1 : 1.0;
-  const earnedExp = Math.round(baseExp * getTotalExpMult(task.type === 'main') * verifyMult);
+  const earnedExp = Math.round(baseExp * getTotalExpMult(task.type === 'main') * verifyMult * unknownMult);
   const goldMult = typeof getTotalGoldMult === 'function' ? getTotalGoldMult() : (state.activeBuffs.goldMult || 1);
-  const earnedGold = Math.round(base.gold * goldMult);
+  const earnedGold = Math.round(base.gold * goldMult * unknownMult);
 
   task.completed = true;
   task.awardedExp = earnedExp;
   task.awardedGold = earnedGold;
   state.gold += earnedGold;
 
-  // Grant Category Stat
-  const cat = task.category || (typeof detectQuestCategory === 'function' ? (detectQuestCategory(task.title).category || 'general') : 'general');
-  task.category = cat;
-  const statAmt = typeof QUEST_STAT_GAIN !== 'undefined' ? (QUEST_STAT_GAIN[task.type] || 1) : 0;
-  let statToast = '';
+  // Grant Category Stat (0 if unknown category)
+  const statAmt = !isUnknownCat && typeof QUEST_STAT_GAIN !== 'undefined' ? (QUEST_STAT_GAIN[task.type] || 1) : 0;
+  let statToast = isUnknownCat ? ' (หมวดไม่ทราบ 50%)' : '';
   if (statAmt > 0 && typeof grantCategoryStat === 'function') {
     const res = grantCategoryStat(cat, statAmt, false);
     if (res) {

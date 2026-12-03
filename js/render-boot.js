@@ -508,26 +508,47 @@ function renderInventory() {
       : 'px-2 py-0.5 rounded-full bg-emerald-950/80 border border-emerald-500/40 text-emerald-300 font-bold';
   }
 
-  document.getElementById('lootbox-grid').innerHTML = Object.entries(LOOT_TIERS).map(([tier, info]) => {
-    const q = state.lootBoxes[tier] || 0;
-    return `<div class="p-3 rounded-xl border ${info.style} flex flex-col items-center text-center gap-1.5 ${q === 0 ? 'opacity-45' : ''}"><span class="text-3xl">${info.icon}</span><div class="text-xs font-bold">${info.name}</div><div class="text-[11px] font-extrabold">มี ${q} กล่อง</div><button onclick="openLootBox('${tier}')" ${q === 0 ? 'disabled' : ''} class="rpg-btn ${q > 0 ? 'rpg-btn-gold' : 'rpg-btn-slate'} w-full py-2 text-[11px]">${q > 0 ? '✨ เปิดกล่อง!' : 'ว่าง'}</button></div>`;
-  }).join('');
+  // RPG Grid Inventory Bag
+  const filterTabs = [
+    { id: 'all', label: 'ทั้งหมด' },
+    { id: 'box', label: '🎁 กล่อง' },
+    { id: 'potion', label: '🧪 ยา' },
+    { id: 'ingredient', label: '🌿 วัตถุดิบ' },
+    { id: 'ticket', label: '📜 ตั๋ว' }
+  ];
+  const filterBar = document.getElementById('bag-filter-bar');
+  if (filterBar) {
+    filterBar.innerHTML = filterTabs.map(ft => `
+      <button type="button" onclick="setBagFilter('${ft.id}')" class="px-2.5 py-1.5 rounded-xl text-[10px] font-bold border transition shrink-0 ${currentBagFilter === ft.id ? 'bg-amber-500/25 border-amber-400 text-amber-200 shadow' : 'bg-obsidian/80 border-slate-700 text-slate-400'}">${ft.label}</button>
+    `).join('');
+  }
 
-  const pots = Object.entries(state.inventory.potions).filter(([, q]) => q > 0);
-  document.getElementById('inv-potions-list').innerHTML = pots.length
-    ? pots.map(([id, q]) => {
-        const m = POTION_META[id]; const st = RARITY_STYLES[m.rarity];
-        return `<div class="p-2.5 rounded-xl border ${st.border} ${st.bg} flex items-center justify-between gap-2"><div class="min-w-0"><div class="text-xs font-bold ${st.text}">${m.icon} ${m.name} <span class="text-amber-300">x${q}</span></div><div class="text-[10px] text-slate-300">${m.desc}</div></div><div class="flex gap-1.5 shrink-0"><button onclick="usePotion('${id}')" class="rpg-btn rpg-btn-emerald touch-target px-3.5 text-[11px]">ดื่ม/ใช้</button>${id === 'mysterious_brew' ? `<button onclick="sellMysteriousBrew()" class="rpg-btn rpg-btn-gold rpg-btn-xs">ขาย 5G</button>` : ''}</div></div>`;
-      }).join('')
-    : `<div class="text-xs text-slate-500 text-center py-3">ยังไม่มีขวดยาในคลัง</div>`;
+  const bagItems = typeof getBagItems === 'function' ? getBagItems(currentBagFilter) : [];
+  const bagCountEl = document.getElementById('bag-item-count');
+  if (bagCountEl) bagCountEl.textContent = `${bagItems.length} ชนิด`;
 
-  const tk = state.inventory.tickets;
-  document.getElementById('inv-tickets-grid').innerHTML = `
-    <div class="p-2.5 rounded-xl bg-obsidian/75 border border-slate-800 text-center"><div class="text-lg">📜</div><div class="text-[10px] text-slate-300">ยกเลิก Main ฟรี</div><div class="text-xs font-bold text-amber-300">x${tk.main}</div></div>
-    <div class="p-2.5 rounded-xl bg-obsidian/75 border border-slate-800 text-center"><div class="text-lg">📄</div><div class="text-[10px] text-slate-300">ยกเลิก Side ฟรี</div><div class="text-xs font-bold text-amber-300">x${tk.side}</div></div>
-    <div class="p-2.5 rounded-xl bg-obsidian/75 border border-slate-800 text-center"><div class="text-lg">🛡️</div><div class="text-[10px] text-slate-300">Streak Shield</div><div class="text-xs font-bold text-sky-300">x${tk.shield}</div></div>
-    <div class="p-2.5 rounded-xl bg-obsidian/75 border border-slate-800 text-center"><div class="text-lg">🎬</div><div class="text-[10px] text-slate-300">ตั๋วดูสื่อฟรี</div><div class="text-xs font-bold text-purple-300">x${tk.media}</div></div>
-  `;
+  const bagGrid = document.getElementById('bag-slots-grid');
+  if (bagGrid) {
+    if (!bagItems.length) {
+      bagGrid.innerHTML = `<div class="col-span-4 py-8 text-center text-xs text-slate-500">ไม่มีไอเทมในหมวดนี้</div>`;
+    } else {
+      // Pad to at least 12 slots (4x3 RPG bag feel)
+      const emptySlots = Math.max(0, 12 - bagItems.length);
+      bagGrid.innerHTML = bagItems.map(it => {
+        const st = RARITY_STYLES[it.rarity] || RARITY_STYLES.common;
+        return `
+          <button type="button" onclick="openItemInspector('${it.kind}', '${it.id}')" class="inv-bag-slot rounded-xl border-2 ${st.border} p-2 flex flex-col items-center justify-between gap-1 aspect-square relative text-center hover:brightness-110">
+            <span class="text-2xl leading-none mt-0.5 drop-shadow">${it.icon}</span>
+            <span class="text-[9px] font-bold ${st.text} leading-tight line-clamp-2 w-full">${escapeHtml(it.name)}</span>
+            <span class="absolute bottom-1 right-1 px-1.5 py-0.2 rounded bg-black/85 border border-slate-600 text-[9px] font-extrabold text-amber-300 tabular-nums">x${it.qty}</span>
+            ${it.kind === 'box' ? '<span class="absolute top-1 left-1 w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_6px_#facc15]"></span>' : ''}
+          </button>
+        `;
+      }).join('') + Array.from({ length: emptySlots }).map(() =>
+        `<div class="inv-bag-slot rounded-xl border border-slate-800/80 aspect-square opacity-40"></div>`
+      ).join('');
+    }
+  }
 
   // 6 Character Stats Bars
   const statsGridEl = document.getElementById('wardrobe-stats-grid');
@@ -640,7 +661,7 @@ window.addEventListener('DOMContentLoaded', () => {
   if (typeof seedActivityMemoryFromTasks === 'function') seedActivityMemoryFromTasks();
   switchMainTab('quests');
   switchAlchemySubTab('cauldron');
-  switchInvSubTab('bag');
+  if (typeof switchTownSubTab === 'function') switchTownSubTab('rewards');
   checkAutoNewDay();
   if (typeof renderFocusTimerUI === 'function') renderFocusTimerUI();
 

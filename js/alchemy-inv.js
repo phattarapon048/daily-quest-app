@@ -227,3 +227,288 @@ function equipCosmetic(slot, id) {
   saveState();
   render();
 }
+
+// ==================== RPG INVENTORY BAG & ITEM INSPECTOR ====================
+const LOOT_BOX_INFO = {
+  common: {
+    rarity: 'common', sellPrice: 15,
+    desc: 'กล่องไม้พื้นฐานจากกิลด์ ภายในบรรจุวัตถุดิบปรุงยาพื้นฐานและเหรียญทอง',
+    contents: ['🌿/💧/🍄 วัตถุดิบ Common (รวม 3 ชิ้น)', '🪙 เหรียญทอง 15–30 G'],
+    dropRates: [
+      { label: '🌿/💧/🍄 วัตถุดิบ Common x2', rate: '100%', rarity: 'common' },
+      { label: '🌿/💧/🍄 วัตถุดิบ Common x1', rate: '100%', rarity: 'common' },
+      { label: '🪙 เหรียญทอง 15–30 G', rate: '100%', rarity: 'common' }
+    ]
+  },
+  rare: {
+    rarity: 'rare', sellPrice: 40,
+    desc: 'กล่องเงินระดับหายาก มีโอกาสสูงที่จะได้ชุด/อุปกรณ์อวาตาร์ระดับ Rare หรือน้ำยาคูณ EXP',
+    contents: ['💎/🍯/🐉 วัตถุดิบ Rare x2', '🌿/💧/🍄 วัตถุดิบ Common x2', '👑 อุปกรณ์อวาตาร์ Rare หรือ 🔮 น้ำยาปัญญา'],
+    dropRates: [
+      { label: '💎/🍯/🐉 วัตถุดิบ Rare x2', rate: '100%', rarity: 'rare' },
+      { label: '🌿/💧/🍄 วัตถุดิบ Common x2', rate: '100%', rarity: 'common' },
+      { label: '👑 ชุด/อุปกรณ์อวาตาร์ Rare (ซ้ำได้ +40G)', rate: '55%', rarity: 'rare' },
+      { label: '🔮 น้ำยาปัญญา (EXP x1.5)', rate: '45%', rarity: 'rare' }
+    ]
+  },
+  epic: {
+    rarity: 'epic', sellPrice: 90,
+    desc: 'กล่องทองล้ำค่า การันตีวัตถุดิบมายา ดอกไม้จันทรา ชุดอวาตาร์ระดับ Epic และน้ำยาปราชญ์ EXP x2',
+    contents: ['🌙 ดอกไม้จันทรา x2', '👑 อุปกรณ์อวาตาร์ระดับ Epic (100%)', '🌌 น้ำยาปราชญ์ (EXP x2.0)'],
+    dropRates: [
+      { label: '🌙 ดอกไม้จันทรา (Epic) x2', rate: '100%', rarity: 'epic' },
+      { label: '👑 ชุด/อุปกรณ์อวาตาร์ Epic (ซ้ำได้ +75G)', rate: '100%', rarity: 'epic' },
+      { label: '🌌 น้ำยาปราชญ์ (EXP x2.0)', rate: '100%', rarity: 'epic' }
+    ]
+  },
+  legendary: {
+    rarity: 'legendary', sellPrice: 200,
+    desc: 'กล่องสมบัติระดับตำนาน การันตีวัตถุดิบศักดิ์สิทธิ์ อุปกรณ์อวาตาร์ Legendary และใบยกเลิก Main ฟรี',
+    contents: ['🪶 ขนนกฟีนิกซ์ หรือ ✨ เศษเสี้ยวดวงดาว x2', '👑 อุปกรณ์อวาตาร์ระดับ Legendary (100%)', '📜 ใบยกเลิก Main Quest ฟรี x1'],
+    dropRates: [
+      { label: '🪶 ขนนกฟีนิกซ์ x2', rate: '50%', rarity: 'legendary' },
+      { label: '✨ เศษเสี้ยวดวงดาว x2', rate: '50%', rarity: 'legendary' },
+      { label: '👑 ชุด/อุปกรณ์อวาตาร์ Legendary (ซ้ำได้ +120G)', rate: '100%', rarity: 'legendary' },
+      { label: '📜 ใบยกเลิก Main Quest ฟรี x1', rate: '100%', rarity: 'epic' }
+    ]
+  }
+};
+
+const TICKET_META = {
+  main: { name: 'ใบยกเลิก Main ฟรี', icon: '📜', rarity: 'epic', sellPrice: 35, desc: 'ใช้ยกเลิก Main Quest บนกระดานได้ฟรีโดยไม่เสีย Gold และไม่โดนหัก HP' },
+  side: { name: 'ใบยกเลิก Side ฟรี', icon: '📄', rarity: 'rare', sellPrice: 15, desc: 'ใช้ยกเลิก Side Quest บนกระดานได้ฟรีโดยไม่เสีย Gold และไม่โดนหัก HP' },
+  shield: { name: 'Streak Shield', icon: '🛡️', rarity: 'rare', sellPrice: 30, desc: 'ทำงานอัตโนมัติเมื่อปิดวันแล้วไม่ผ่าน MVD ช่วยปกป้องไม่ให้ Streak ขาด' },
+  media: { name: 'ตั๋วดูสื่อฟรี', icon: '🎬', rarity: 'common', sellPrice: 20, desc: 'ตั๋วรางวัลพิเศษจาก Mastery Pass ใช้เป็นสิทธิ์พักผ่อนดูสื่อบันเทิงได้ 1 ครั้ง' }
+};
+
+let currentBagFilter = 'all';
+let inspectedItem = null; // { kind, id }
+let inspectShowRates = false;
+let inspectConfirmAction = null; // null | 'open_box' | 'sell'
+
+function getIngredientSellPrice(rarity) {
+  return rarity === 'legendary' ? 45 : rarity === 'epic' ? 25 : rarity === 'rare' ? 12 : 5;
+}
+
+function getPotionSellPrice(id, meta) {
+  if (id === 'mysterious_brew') return 5;
+  if (meta.cost) return Math.max(5, Math.round(meta.cost * 0.5));
+  return meta.rarity === 'legendary' ? 80 : meta.rarity === 'epic' ? 45 : meta.rarity === 'rare' ? 25 : 12;
+}
+
+function getBagItems(filter = 'all') {
+  const items = [];
+  if (filter === 'all' || filter === 'box') {
+    Object.entries(LOOT_TIERS).forEach(([tier, info]) => {
+      const qty = state.lootBoxes?.[tier] || 0;
+      if (qty > 0) {
+        const bi = LOOT_BOX_INFO[tier];
+        items.push({ kind: 'box', id: tier, name: info.name, icon: info.icon, rarity: bi.rarity, qty, desc: bi.desc, sellPrice: bi.sellPrice, usable: true, useLabel: '🎁 เปิดกล่อง' });
+      }
+    });
+  }
+  if (filter === 'all' || filter === 'potion') {
+    Object.entries(state.inventory?.potions || {}).forEach(([id, qty]) => {
+      if (qty > 0 && POTION_META[id]) {
+        const m = POTION_META[id];
+        items.push({ kind: 'potion', id, name: m.name, icon: m.icon, rarity: m.rarity, qty, desc: m.desc, sellPrice: getPotionSellPrice(id, m), usable: true, useLabel: '🧪 ดื่ม / ใช้งาน' });
+      }
+    });
+  }
+  if (filter === 'all' || filter === 'ingredient') {
+    Object.values(INGREDIENTS).forEach(ing => {
+      const qty = state.ingredients?.[ing.id] || 0;
+      if (qty > 0) {
+        items.push({ kind: 'ingredient', id: ing.id, name: ing.name, icon: ing.icon, rarity: ing.rarity, qty, desc: `วัตถุดิบแปรธาตุหมวด "${ing.cat}" ใช้โยนลงหม้อปรุงยาเพื่อผสมเป็นยาและบัฟพิเศษ`, sellPrice: getIngredientSellPrice(ing.rarity), usable: true, useLabel: '⚗️ ไปโยนลงหม้อ' });
+      }
+    });
+  }
+  if (filter === 'all' || filter === 'ticket') {
+    Object.entries(TICKET_META).forEach(([id, m]) => {
+      const qty = state.inventory?.tickets?.[id] || 0;
+      if (qty > 0) {
+        items.push({ kind: 'ticket', id, name: m.name, icon: m.icon, rarity: m.rarity, qty, desc: m.desc, sellPrice: m.sellPrice, usable: id === 'media', useLabel: id === 'media' ? '🎬 ใช้ตั๋วพักผ่อน' : '' });
+      }
+    });
+  }
+  return items;
+}
+
+function setBagFilter(f) {
+  playSfx('click');
+  currentBagFilter = f;
+  renderInventory();
+}
+
+function openItemInspector(kind, id) {
+  playSfx('click');
+  inspectedItem = { kind, id };
+  inspectShowRates = false;
+  inspectConfirmAction = null;
+  document.getElementById('item-inspector-modal')?.classList.remove('hidden');
+  renderItemInspector();
+}
+
+function toggleInspectorDropRates() {
+  playSfx('click');
+  inspectShowRates = !inspectShowRates;
+  renderItemInspector();
+}
+
+function triggerInspectorUse() {
+  if (!inspectedItem) return;
+  const item = getBagItems('all').find(x => x.kind === inspectedItem.kind && x.id === inspectedItem.id);
+  if (!item || item.qty <= 0) return;
+
+  if (item.kind === 'box') {
+    playSfx('click');
+    inspectConfirmAction = 'open_box';
+    renderItemInspector();
+    return;
+  }
+  if (item.kind === 'potion') {
+    usePotion(item.id);
+    const updated = getBagItems('all').find(x => x.kind === item.kind && x.id === item.id);
+    if (!updated) closeSheet('item-inspector-modal');
+    else renderItemInspector();
+    return;
+  }
+  if (item.kind === 'ingredient') {
+    closeSheet('item-inspector-modal');
+    switchMainTab('alchemy');
+    switchAlchemySubTab('cauldron');
+    addIngredientToCauldron(item.id);
+    return;
+  }
+  if (item.kind === 'ticket' && item.id === 'media') {
+    state.inventory.tickets.media -= 1;
+    playSfx('complete');
+    addLog('🎬 ใช้ตั๋วดูสื่อฟรี 1 ใบ — พักผ่อนให้เต็มที่!', 'gold');
+    showToast('🎬 ใช้ตั๋วดูสื่อฟรีแล้ว! พักผ่อนได้เลย', 'gold');
+    saveState();
+    render();
+    if ((state.inventory.tickets.media || 0) <= 0) closeSheet('item-inspector-modal');
+    else renderItemInspector();
+  }
+}
+
+function confirmInspectorUse() {
+  if (!inspectedItem || inspectedItem.kind !== 'box') return;
+  const tier = inspectedItem.id;
+  inspectConfirmAction = null;
+  closeSheet('item-inspector-modal');
+  openLootBox(tier);
+}
+
+function triggerInspectorSell() {
+  if (!inspectedItem) return;
+  playSfx('click');
+  inspectConfirmAction = 'sell';
+  renderItemInspector();
+}
+
+function cancelInspectorConfirm() {
+  playSfx('click');
+  inspectConfirmAction = null;
+  renderItemInspector();
+}
+
+function confirmInspectorSell() {
+  if (!inspectedItem) return;
+  const item = getBagItems('all').find(x => x.kind === inspectedItem.kind && x.id === inspectedItem.id);
+  if (!item || item.qty <= 0) return;
+
+  if (item.kind === 'box') state.lootBoxes[item.id] = Math.max(0, (state.lootBoxes[item.id] || 0) - 1);
+  else if (item.kind === 'potion') state.inventory.potions[item.id] = Math.max(0, (state.inventory.potions[item.id] || 0) - 1);
+  else if (item.kind === 'ingredient') state.ingredients[item.id] = Math.max(0, (state.ingredients[item.id] || 0) - 1);
+  else if (item.kind === 'ticket') state.inventory.tickets[item.id] = Math.max(0, (state.inventory.tickets[item.id] || 0) - 1);
+
+  state.gold += item.sellPrice;
+  playSfx('gold');
+  addLog(`💰 ขาย ${item.icon} ${item.name} x1 (+${item.sellPrice}G)`, 'gold');
+  showToast(`💰 ขาย ${item.name} ได้ +${item.sellPrice}G!`, 'gold');
+  inspectConfirmAction = null;
+  saveState();
+  render();
+
+  const remaining = getBagItems('all').find(x => x.kind === item.kind && x.id === item.id);
+  if (!remaining) closeSheet('item-inspector-modal');
+  else renderItemInspector();
+}
+
+function renderItemInspector() {
+  const body = document.getElementById('item-inspector-body');
+  if (!body || !inspectedItem) return;
+  const item = getBagItems('all').find(x => x.kind === inspectedItem.kind && x.id === inspectedItem.id);
+  if (!item) {
+    closeSheet('item-inspector-modal');
+    return;
+  }
+  const st = RARITY_STYLES[item.rarity] || RARITY_STYLES.common;
+  const boxInfo = item.kind === 'box' ? LOOT_BOX_INFO[item.id] : null;
+
+  body.innerHTML = `
+    <div class="flex items-start gap-3">
+      <div class="w-16 h-16 rounded-2xl border-2 ${st.border} ${st.bg} flex items-center justify-center text-4xl shrink-0 shadow-lg">${item.icon}</div>
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold ${st.badge}">${st.label}</span>
+          <span class="text-[10px] font-bold text-slate-400 tabular-nums">มีในคลัง: <strong class="text-amber-300">x${item.qty}</strong></span>
+        </div>
+        <h3 class="font-fantasy text-base font-extrabold ${st.text} mt-1 leading-tight">${escapeHtml(item.name)}</h3>
+        <p class="text-[11px] text-slate-300 mt-1 leading-relaxed">${escapeHtml(item.desc)}</p>
+      </div>
+    </div>
+
+    ${boxInfo ? `
+      <div class="p-3 rounded-xl bg-obsidian/85 border border-amber-500/30 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-bold text-amber-200">📦 ของที่มีโอกาสออกในกล่องนี้</span>
+          <button type="button" onclick="toggleInspectorDropRates()" class="px-2 py-0.5 rounded-full border text-[10px] font-extrabold transition ${inspectShowRates ? 'bg-sky-500/30 border-sky-400 text-sky-200' : 'bg-slate-800 border-slate-600 text-slate-300 hover:text-white'}" title="ดูอัตราการออกของแต่ละอย่าง">ⓘ เรตดรอป</button>
+        </div>
+        <ul class="space-y-1 text-[11px] text-slate-300">
+          ${boxInfo.contents.map(c => `<li class="flex items-center gap-1.5"><span class="text-amber-400">•</span><span>${escapeHtml(c)}</span></li>`).join('')}
+        </ul>
+        ${inspectShowRates ? `
+          <div class="pt-2 mt-2 border-t border-slate-800 space-y-1.5 animate-burst">
+            <div class="text-[10px] font-bold text-sky-300">📊 ตารางอัตราการออกของ (Drop Rate)</div>
+            ${boxInfo.dropRates.map(r => {
+              const rs = RARITY_STYLES[r.rarity] || RARITY_STYLES.common;
+              return `
+                <div class="flex items-center justify-between gap-2 text-[10px] px-2 py-1 rounded-lg bg-guild/90 border border-slate-800">
+                  <span class="${rs.text} font-semibold truncate">${escapeHtml(r.label)}</span>
+                  <span class="font-extrabold text-amber-300 tabular-nums shrink-0">${r.rate}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        ` : ''}
+      </div>
+    ` : ''}
+
+    ${inspectConfirmAction === 'open_box' ? `
+      <div class="p-3 rounded-xl bg-amber-950/55 border border-amber-400/60 space-y-2 text-center animate-burst">
+        <div class="text-xs font-extrabold text-amber-200">⚠️ ยืนยันเปิด ${item.icon} ${escapeHtml(item.name)} x1 ไหม?</div>
+        <p class="text-[10px] text-amber-100/80">กล่องจะถูกใช้ทันทีเพื่อสุ่มรับของรางวัล</p>
+        <div class="flex gap-2">
+          <button type="button" onclick="cancelInspectorConfirm()" class="rpg-btn rpg-btn-slate flex-1 py-2 text-xs">ยกเลิก</button>
+          <button type="button" onclick="confirmInspectorUse()" class="rpg-btn rpg-btn-gold flex-1 py-2 text-xs">✨ ยืนยันเปิดกล่อง!</button>
+        </div>
+      </div>
+    ` : inspectConfirmAction === 'sell' ? `
+      <div class="p-3 rounded-xl bg-rose-950/55 border border-rose-400/60 space-y-2 text-center animate-burst">
+        <div class="text-xs font-extrabold text-rose-200">💰 ยืนยันขาย ${item.icon} ${escapeHtml(item.name)} x1?</div>
+        <p class="text-[10px] text-rose-100/85">จะได้รับ <strong class="text-amber-300">+${item.sellPrice} Gold</strong> เข้ากระเป๋า</p>
+        <div class="flex gap-2">
+          <button type="button" onclick="cancelInspectorConfirm()" class="rpg-btn rpg-btn-slate flex-1 py-2 text-xs">ยกเลิก</button>
+          <button type="button" onclick="confirmInspectorSell()" class="rpg-btn rpg-btn-crimson flex-1 py-2 text-xs">💰 ยืนยันขาย</button>
+        </div>
+      </div>
+    ` : `
+      <div class="flex gap-2 pt-1">
+        ${item.usable ? `<button type="button" onclick="triggerInspectorUse()" class="rpg-btn rpg-btn-emerald flex-1 touch-target text-xs">${item.useLabel || '✨ ใช้'}</button>` : `<div class="flex-1 flex items-center justify-center text-[10px] text-slate-400 bg-obsidian/70 rounded-xl border border-slate-800 px-2 text-center">ใช้จากกระดานเควสต์ / ปิดวัน</div>`}
+        <button type="button" onclick="triggerInspectorSell()" class="rpg-btn rpg-btn-gold touch-target px-4 text-xs shrink-0">💰 ขาย +${item.sellPrice}G</button>
+      </div>
+    `}
+  `;
+}

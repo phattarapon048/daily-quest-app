@@ -66,7 +66,7 @@
     <header class="armored-hud sticky top-0 z-30 px-3 py-2.5">
       <div class="flex items-center gap-2.5">
         <!-- Clickable Hero Portrait with Shield Level Badge -->
-        <button onclick="switchMainTab('inventory'); switchInvSubTab('avatar')" class="relative shrink-0 active:scale-95 transition focus:outline-none" title="แตะเพื่อแต่งตัวอวาตาร์">
+        <button onclick="switchMainTab('avatar')" class="relative shrink-0 active:scale-95 transition focus:outline-none" title="แตะเพื่อดูอวาตาร์และค่าสถานะ">
           <div class="avatar-ring w-16 h-16">
             <div id="hud-avatar" class="w-full h-full rounded-full overflow-hidden bg-obsidian"></div>
           </div>
@@ -360,184 +360,185 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 3: INVENTORY, LOOT & AVATAR (🎒) ==================== -->
-      <section id="tab-inventory" class="tab-panel hidden space-y-4">
-        <!-- Segmented Control -->
-        <div class="grid grid-cols-2 p-1 rounded-xl bg-guild border border-slate-800">
-          <button onclick="switchInvSubTab('bag')" id="inv-seg-bag" class="touch-target rounded-lg text-xs font-bold transition">🎁 กระเป๋า &amp; กล่องสุ่ม</button>
-          <button onclick="switchInvSubTab('avatar')" id="inv-seg-avatar" class="touch-target rounded-lg text-xs font-bold transition">🛡️ แต่งตัวอวาตาร์</button>
-        </div>
-
-        <!-- Sub-panel: Bag & Loot Boxes -->
-        <div id="inv-panel-bag" class="space-y-4">
-          <div class="guild-panel rounded-2xl p-3.5 border-amber-500/35 space-y-2.5">
-            <h3 class="font-fantasy text-sm font-bold text-amber-200">🎁 กล่องสุ่มสมบัติ (Tiered Loot Boxes)</h3>
-            <div id="lootbox-grid" class="grid grid-cols-2 gap-2.5"></div>
-          </div>
-
-          <div class="guild-panel rounded-2xl p-3.5 space-y-2.5">
-            <h3 class="text-xs font-bold text-emerald-300">🧪 คลังยา &amp; บัฟ (แตะเพื่อดื่ม/ใช้)</h3>
-            <div id="inv-potions-list" class="space-y-2"></div>
-          </div>
-
-          <div class="guild-panel rounded-2xl p-3.5 space-y-2.5">
-            <h3 class="text-xs font-bold text-purple-300">📜 ตั๋วกิลด์ &amp; โล่ป้องกัน</h3>
-            <div id="inv-tickets-grid" class="grid grid-cols-2 gap-2"></div>
-          </div>
-        </div>
-
-        <!-- Sub-panel: Avatar Wardrobe -->
-        <div id="inv-panel-avatar" class="hidden space-y-4">
-          <div class="hero-stage rounded-2xl p-4 flex flex-col items-center text-center space-y-3 relative overflow-hidden">
-            <div class="w-full flex items-center justify-between text-[10px]">
-              <span class="font-fantasy font-bold tracking-wider text-amber-300 uppercase">Avatar &amp; Equipment</span>
-              <span id="wardrobe-hp-status" class="px-2 py-0.5 rounded-full bg-emerald-950/80 border border-emerald-500/40 text-emerald-300 font-bold">สภาพสมบูรณ์</span>
-            </div>
-
-            <!-- Hero Runic Portrait Stage -->
-            <div class="relative flex items-center justify-center py-1">
-              <div id="wardrobe-avatar" class="w-44 h-44 drop-shadow-[0_10px_22px_rgba(0,0,0,0.85)]"></div>
-              <div id="wardrobe-lv-badge" class="level-shield-badge absolute -bottom-1 left-1/2 -translate-x-1/2 px-4 py-1 text-xs font-extrabold text-amber-200 tracking-wider">LV 1</div>
-            </div>
-
+      <!-- ==================== TAB 3: RPG INVENTORY BAG (🎒) ==================== -->
+      <section id="tab-inventory" class="tab-panel hidden space-y-3.5">
+        <div class="guild-panel rounded-2xl p-3.5 border-amber-500/35 space-y-3">
+          <div class="flex items-center justify-between gap-2">
             <div>
-              <h3 id="wardrobe-hero-title" class="font-fantasy text-sm font-extrabold text-amber-200">🧑 ชาวบ้านฝึกหัด</h3>
-              <p id="wardrobe-subclass-text" class="text-[11px] font-bold text-purple-300 mt-0.5">อาชีพรอง : ยังไม่มี</p>
-              <p class="text-[10px] text-slate-400 mt-0.5">สีหน้าและรอยแผลจะเปลี่ยนอัตโนมัติเมื่อเลือดต่ำกว่า 50 HP</p>
+              <h2 class="font-fantasy text-sm font-extrabold text-amber-200">🎒 กระเป๋านักผจญภัย (RPG Bag)</h2>
+              <p class="text-[10px] text-slate-400">แตะไอเทมเพื่อดูสรรพคุณ เรตดรอป กดใช้ หรือขายเป็น Gold</p>
             </div>
+            <span id="bag-item-count" class="px-2 py-0.5 rounded-full bg-obsidian border border-amber-500/35 text-[10px] font-bold text-amber-300 tabular-nums shrink-0">0 ชนิด</span>
           </div>
 
-          <!-- 6 Character Stats Panel -->
-          <div class="guild-panel rounded-2xl p-3.5 space-y-2.5">
-            <div class="flex items-center justify-between">
-              <p class="text-xs font-extrabold text-emerald-300">📊 ค่าสถานะตัวละคร (6 Stats จากชีวิตจริง)</p>
-              <span class="text-[9px] text-slate-400">ทำเควสต์ตามหมวดเพื่อเพิ่ม</span>
-            </div>
-            <div id="wardrobe-stats-grid" class="grid grid-cols-2 gap-2"></div>
-          </div>
+          <!-- Category Filter Bar -->
+          <div id="bag-filter-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
 
-          <!-- Class Progression & Mastery -->
-          <div class="guild-panel rounded-2xl p-3.5 space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <p class="text-xs font-extrabold text-amber-300">⚔️ สายอาชีพ &amp; การเลื่อนระดับ</p>
-              <span class="text-[9px] text-slate-400">สายที่ Lv สูงสุด = อาชีพหลัก</span>
-            </div>
-            <div id="wardrobe-classes" class="grid grid-cols-1 gap-2"></div>
-          </div>
-
-          <!-- Equipment & Cosmetics Grid -->
-          <div class="guild-panel rounded-2xl p-3.5 space-y-3.5">
-            <div class="flex items-center justify-between border-b border-amber-500/20 pb-2">
-              <p class="text-xs font-extrabold text-amber-200">🛡️ สวมใส่อุปกรณ์ &amp; ออร่า</p>
-              <span class="text-[10px] text-slate-400">ปลดล็อกจากกล่องสุ่ม</span>
-            </div>
-            <div id="wardrobe-cosmetics" class="space-y-3.5 text-left"></div>
-          </div>
+          <!-- 4-Column RPG Inventory Grid -->
+          <div id="bag-slots-grid" class="grid grid-cols-4 gap-2"></div>
         </div>
       </section>
 
-      <!-- ==================== TAB 4: REWARD SHOP (🏪) ==================== -->
-      <section id="tab-rewards" class="tab-panel hidden">
-        <div class="guild-panel rounded-2xl p-4 relative overflow-hidden min-h-[380px] space-y-3.5">
-          <!-- Critical HP Lock Overlay -->
-          <div id="reward-lock-overlay" class="hidden absolute inset-0 z-20 bg-rose-950/94 backdrop-blur-sm flex flex-col items-center justify-center p-5 text-center">
-            <div class="text-5xl mb-2 animate-bounce">⛓️🔒⛓️</div>
-            <h3 class="font-fantasy text-lg font-extrabold text-rose-200">CRITICAL HP LOCK!</h3>
-            <p class="text-xs text-rose-200/85 mt-1.5 leading-relaxed">
-              เลือดต่ำกว่า 50 HP ตลาดรางวัลจึงถูกผนึก! ไปซื้อหรือดื่มยาฟื้นพลังให้ HP ≥ 50 (หรือดื่มน้ำยานาฬิกาทราย)
+      <!-- ==================== TAB 4: TOWN (REWARD SHOP + THE INN) (🏘️) ==================== -->
+      <section id="tab-town" class="tab-panel hidden space-y-4">
+        <!-- Segmented Control -->
+        <div class="grid grid-cols-2 p-1 rounded-xl bg-guild border border-slate-800">
+          <button onclick="switchTownSubTab('rewards')" id="town-seg-rewards" class="touch-target rounded-lg text-xs font-bold transition">🏪 ตลาดรางวัล</button>
+          <button onclick="switchTownSubTab('inn')" id="town-seg-inn" class="touch-target rounded-lg text-xs font-bold transition">🏕️ โรงเตี๊ยม</button>
+        </div>
+
+        <!-- Sub-panel: Reward Shop -->
+        <div id="town-panel-rewards">
+          <div class="guild-panel rounded-2xl p-4 relative overflow-hidden min-h-[380px] space-y-3.5">
+            <!-- Critical HP Lock Overlay -->
+            <div id="reward-lock-overlay" class="hidden absolute inset-0 z-20 bg-rose-950/94 backdrop-blur-sm flex flex-col items-center justify-center p-5 text-center">
+              <div class="text-5xl mb-2 animate-bounce">⛓️🔒⛓️</div>
+              <h3 class="font-fantasy text-lg font-extrabold text-rose-200">CRITICAL HP LOCK!</h3>
+              <p class="text-xs text-rose-200/85 mt-1.5 leading-relaxed">
+                เลือดต่ำกว่า 50 HP ตลาดรางวัลจึงถูกผนึก! ไปซื้อหรือดื่มยาฟื้นพลังให้ HP ≥ 50 (หรือดื่มน้ำยานาฬิกาทราย)
+              </p>
+              <button onclick="switchMainTab('alchemy'); switchAlchemySubTab('shop')" class="rpg-btn rpg-btn-emerald mt-4 touch-target px-5 text-xs">
+                ⚗️ ไปซื้อยารักษา →
+              </button>
+            </div>
+
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="font-fantasy text-base font-bold text-amber-200">🏪 ตลาดรางวัลชีวิตจริง</h2>
+                <p class="text-[11px] text-slate-400">ใช้ Gold แลกรางวัลให้ตัวเองแบบไม่รู้สึกผิด</p>
+              </div>
+              <span id="reward-bypass-pill" class="hidden px-2 py-1 rounded-lg bg-purple-500/20 border border-purple-400/50 text-purple-200 text-[10px] font-bold">⏳ ทะลุผนึก!</span>
+            </div>
+
+            <div id="rewards-list" class="space-y-2.5"></div>
+
+            <!-- Add Custom Reward -->
+            <form onsubmit="addCustomReward(event)" class="p-3 rounded-xl bg-obsidian/80 border border-slate-800 space-y-2">
+              <p class="text-[11px] font-bold text-amber-300">+ เพิ่มรางวัลชีวิตจริงของคุณ</p>
+              <input type="text" id="new-reward-name" placeholder="เช่น ดูหนัง 1 เรื่อง, สั่งพิซซ่า..." required class="w-full bg-guild border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white focus:border-amber-500 focus:outline-none" />
+              <div class="flex gap-2">
+                <input type="number" id="new-reward-cost" placeholder="ราคา (Gold)" min="10" step="5" required class="flex-1 bg-guild border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-amber-300 tabular-nums focus:border-amber-500 focus:outline-none" />
+                <button type="submit" class="rpg-btn rpg-btn-gold touch-target px-4 text-xs">+ เพิ่ม</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Sub-panel: The Inn -->
+        <div id="town-panel-inn" class="hidden space-y-3.5">
+          <div class="guild-panel rounded-2xl p-4 border-orange-500/30 space-y-3">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-xl bg-orange-500/15 border border-orange-400/40 flex items-center justify-center text-2xl">🏕️</div>
+              <div>
+                <h2 class="font-fantasy text-base font-bold text-orange-200">โรงเตี๊ยมแห่งการพักผ่อน</h2>
+                <p class="text-[11px] text-slate-400">เข้า Safe Zone พักผ่อนจริงโดยไม่เสีย HP และแช่แข็ง Streak</p>
+              </div>
+            </div>
+            <div id="inn-active-banner" class="hidden p-3 rounded-xl bg-teal-950/45 border border-teal-500/40 text-xs text-teal-200"></div>
+          </div>
+
+          <!-- Fixed Rest Day -->
+          <div class="guild-panel rounded-2xl p-4 border-teal-500/30 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-white">☕ Fixed Rest Day (วันพักประจำสัปดาห์)</h3>
+              <span class="px-2 py-0.5 rounded bg-teal-500/20 text-teal-300 text-[10px] font-bold">ฟรี</span>
+            </div>
+            <p class="text-[11px] text-slate-400 leading-relaxed">
+              แช่แข็ง Streak, ไม่เสีย HP และพรุ่งนี้รับบัฟ <strong class="text-teal-300">Well-Rested (+15% EXP)</strong> (หาก HP &gt; 80 รับโบนัสฟื้นเลือด +10 HP)
             </p>
-            <button onclick="switchMainTab('alchemy'); switchAlchemySubTab('shop')" class="rpg-btn rpg-btn-emerald mt-4 touch-target px-5 text-xs">
-              ⚗️ ไปซื้อยารักษา →
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="text-slate-300">วันพักประจำสัปดาห์:</span>
+              <select id="inn-weekday-select" onchange="changeFixedWeekday()" class="bg-obsidian border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-teal-300 font-bold">
+                <option value="0">วันอาทิตย์</option>
+                <option value="1">วันจันทร์</option>
+                <option value="2">วันอังคาร</option>
+                <option value="3">วันพุธ</option>
+                <option value="4">วันพฤหัสบดี</option>
+                <option value="5">วันศุกร์</option>
+                <option value="6">วันเสาร์</option>
+              </select>
+            </div>
+            <button onclick="toggleFixedRestDay()" id="btn-inn-fixed" class="rpg-btn rpg-btn-emerald w-full touch-target text-xs">
+              เปิด Fixed Rest Day วันนี้
             </button>
           </div>
 
-          <div class="flex items-center justify-between">
-            <div>
-              <h2 class="font-fantasy text-base font-bold text-amber-200">🏪 ตลาดรางวัลชีวิตจริง</h2>
-              <p class="text-[11px] text-slate-400">ใช้ Gold แลกรางวัลให้ตัวเองแบบไม่รู้สึกผิด</p>
+          <!-- Tavern Pass -->
+          <div class="guild-panel rounded-2xl p-4 border-amber-500/30 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-white">🎟️ Tavern Pass (วันลาฉุกเฉิน)</h3>
+              <span id="inn-tavern-pill" class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold">ฟรี 2/2 ใบ</span>
             </div>
-            <span id="reward-bypass-pill" class="hidden px-2 py-1 rounded-lg bg-purple-500/20 border border-purple-400/50 text-purple-200 text-[10px] font-bold">⏳ ทะลุผนึก!</span>
+            <p class="text-[11px] text-slate-400 leading-relaxed">
+              ใช้เมื่อป่วย ธุระด่วน หรือหมดไฟระหว่างวัน ป้องกันดาเมจ HP สิ้นวันและแช่แข็ง Streak 1 วัน (ฟรี 2 ใบ/เดือน เกินนั้น 40 Gold)
+            </p>
+            <button onclick="activateTavernPass()" class="rpg-btn rpg-btn-gold w-full touch-target text-xs">
+              เปิดใช้ Tavern Pass วันนี้
+            </button>
           </div>
 
-          <div id="rewards-list" class="space-y-2.5"></div>
-
-          <!-- Add Custom Reward -->
-          <form onsubmit="addCustomReward(event)" class="p-3 rounded-xl bg-obsidian/80 border border-slate-800 space-y-2">
-            <p class="text-[11px] font-bold text-amber-300">+ เพิ่มรางวัลชีวิตจริงของคุณ</p>
-            <input type="text" id="new-reward-name" placeholder="เช่น ดูหนัง 1 เรื่อง, สั่งพิซซ่า..." required class="w-full bg-guild border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white focus:border-amber-500 focus:outline-none" />
-            <div class="flex gap-2">
-              <input type="number" id="new-reward-cost" placeholder="ราคา (Gold)" min="10" step="5" required class="flex-1 bg-guild border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-amber-300 tabular-nums focus:border-amber-500 focus:outline-none" />
-              <button type="submit" class="rpg-btn rpg-btn-gold touch-target px-4 text-xs">+ เพิ่ม</button>
+          <!-- Vacation Mode -->
+          <div class="guild-panel rounded-2xl p-4 border-indigo-500/30 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-white">🗺️ Vacation Mode (วันหยุดยาว)</h3>
+              <span class="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 text-[10px] font-bold">ฟรี (HP ≥ 50)</span>
             </div>
-          </form>
+            <p class="text-[11px] text-slate-400 leading-relaxed">
+              หยุดเวลาทั้งระบบ ไม่เสีย HP ไม่เสีย Streak และหยุดนับถอยหลังรอบสอบภาษา (ไม่สามารถเปิดได้ขณะติด Critical HP Lock)
+            </p>
+            <button onclick="toggleVacationMode()" id="btn-inn-vacation" class="rpg-btn rpg-btn-purple w-full touch-target text-xs">
+              เปิด Vacation Mode
+            </button>
+          </div>
         </div>
       </section>
 
-      <!-- ==================== TAB 5: THE INN (🏕️) ==================== -->
-      <section id="tab-inn" class="tab-panel hidden space-y-3.5">
-        <div class="guild-panel rounded-2xl p-4 border-orange-500/30 space-y-3">
-          <div class="flex items-center gap-3">
-            <div class="w-11 h-11 rounded-xl bg-orange-500/15 border border-orange-400/40 flex items-center justify-center text-2xl">🏕️</div>
-            <div>
-              <h2 class="font-fantasy text-base font-bold text-orange-200">โรงเตี๊ยมแห่งการพักผ่อน</h2>
-              <p class="text-[11px] text-slate-400">เข้า Safe Zone พักผ่อนจริงโดยไม่เสีย HP และแช่แข็ง Streak</p>
-            </div>
+      <!-- ==================== TAB 5: AVATAR, 6 STATS & CLASSES (🛡️) ==================== -->
+      <section id="tab-avatar" class="tab-panel hidden space-y-4">
+        <div class="hero-stage rounded-2xl p-4 flex flex-col items-center text-center space-y-3 relative overflow-hidden">
+          <div class="w-full flex items-center justify-between text-[10px]">
+            <span class="font-fantasy font-bold tracking-wider text-amber-300 uppercase">Avatar &amp; Equipment</span>
+            <span id="wardrobe-hp-status" class="px-2 py-0.5 rounded-full bg-emerald-950/80 border border-emerald-500/40 text-emerald-300 font-bold">สภาพสมบูรณ์</span>
           </div>
-          <div id="inn-active-banner" class="hidden p-3 rounded-xl bg-teal-950/45 border border-teal-500/40 text-xs text-teal-200"></div>
+
+          <!-- Hero Runic Portrait Stage -->
+          <div class="relative flex items-center justify-center py-1">
+            <div id="wardrobe-avatar" class="w-44 h-44 drop-shadow-[0_10px_22px_rgba(0,0,0,0.85)]"></div>
+            <div id="wardrobe-lv-badge" class="level-shield-badge absolute -bottom-1 left-1/2 -translate-x-1/2 px-4 py-1 text-xs font-extrabold text-amber-200 tracking-wider">LV 1</div>
+          </div>
+
+          <div>
+            <h3 id="wardrobe-hero-title" class="font-fantasy text-sm font-extrabold text-amber-200">🧑 ชาวบ้านฝึกหัด</h3>
+            <p id="wardrobe-subclass-text" class="text-[11px] font-bold text-purple-300 mt-0.5">อาชีพรอง : ยังไม่มี</p>
+            <p class="text-[10px] text-slate-400 mt-0.5">สีหน้าและรอยแผลจะเปลี่ยนอัตโนมัติเมื่อเลือดต่ำกว่า 50 HP</p>
+          </div>
         </div>
 
-        <!-- Fixed Rest Day -->
-        <div class="guild-panel rounded-2xl p-4 border-teal-500/30 space-y-3">
+        <!-- 6 Character Stats Panel -->
+        <div class="guild-panel rounded-2xl p-3.5 space-y-2.5">
           <div class="flex items-center justify-between">
-            <h3 class="text-sm font-bold text-white">☕ Fixed Rest Day (วันพักประจำสัปดาห์)</h3>
-            <span class="px-2 py-0.5 rounded bg-teal-500/20 text-teal-300 text-[10px] font-bold">ฟรี</span>
+            <p class="text-xs font-extrabold text-emerald-300">📊 ค่าสถานะตัวละคร (6 Stats จากชีวิตจริง)</p>
+            <span class="text-[9px] text-slate-400">ทำเควสต์ตามหมวดเพื่อเพิ่ม</span>
           </div>
-          <p class="text-[11px] text-slate-400 leading-relaxed">
-            แช่แข็ง Streak, ไม่เสีย HP และพรุ่งนี้รับบัฟ <strong class="text-teal-300">Well-Rested (+15% EXP)</strong> (หาก HP &gt; 80 รับโบนัสฟื้นเลือด +10 HP)
-          </p>
-          <div class="flex items-center justify-between gap-2 text-xs">
-            <span class="text-slate-300">วันพักประจำสัปดาห์:</span>
-            <select id="inn-weekday-select" onchange="changeFixedWeekday()" class="bg-obsidian border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-teal-300 font-bold">
-              <option value="0">วันอาทิตย์</option>
-              <option value="1">วันจันทร์</option>
-              <option value="2">วันอังคาร</option>
-              <option value="3">วันพุธ</option>
-              <option value="4">วันพฤหัสบดี</option>
-              <option value="5">วันศุกร์</option>
-              <option value="6">วันเสาร์</option>
-            </select>
-          </div>
-          <button onclick="toggleFixedRestDay()" id="btn-inn-fixed" class="rpg-btn rpg-btn-emerald w-full touch-target text-xs">
-            เปิด Fixed Rest Day วันนี้
-          </button>
+          <div id="wardrobe-stats-grid" class="grid grid-cols-2 gap-2"></div>
         </div>
 
-        <!-- Tavern Pass -->
-        <div class="guild-panel rounded-2xl p-4 border-amber-500/30 space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="text-sm font-bold text-white">🎟️ Tavern Pass (วันลาฉุกเฉิน)</h3>
-            <span id="inn-tavern-pill" class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold">ฟรี 2/2 ใบ</span>
+        <!-- Class Progression & Mastery -->
+        <div class="guild-panel rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-xs font-extrabold text-amber-300">⚔️ สายอาชีพ &amp; การเลื่อนระดับ</p>
+            <span class="text-[9px] text-slate-400">สายที่ Lv สูงสุด = อาชีพหลัก</span>
           </div>
-          <p class="text-[11px] text-slate-400 leading-relaxed">
-            ใช้เมื่อป่วย ธุระด่วน หรือหมดไฟระหว่างวัน ป้องกันดาเมจ HP สิ้นวันและแช่แข็ง Streak 1 วัน (ฟรี 2 ใบ/เดือน เกินนั้น 40 Gold)
-          </p>
-          <button onclick="activateTavernPass()" class="rpg-btn rpg-btn-gold w-full touch-target text-xs">
-            เปิดใช้ Tavern Pass วันนี้
-          </button>
+          <div id="wardrobe-classes" class="grid grid-cols-1 gap-2"></div>
         </div>
 
-        <!-- Vacation Mode -->
-        <div class="guild-panel rounded-2xl p-4 border-indigo-500/30 space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="text-sm font-bold text-white">🗺️ Vacation Mode (วันหยุดยาว)</h3>
-            <span class="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 text-[10px] font-bold">ฟรี (HP ≥ 50)</span>
+        <!-- Equipment & Cosmetics Grid -->
+        <div class="guild-panel rounded-2xl p-3.5 space-y-3.5">
+          <div class="flex items-center justify-between border-b border-amber-500/20 pb-2">
+            <p class="text-xs font-extrabold text-amber-200">🛡️ สวมใส่อุปกรณ์ &amp; ออร่า</p>
+            <span class="text-[10px] text-slate-400">ปลดล็อกจากกล่องสุ่ม</span>
           </div>
-          <p class="text-[11px] text-slate-400 leading-relaxed">
-            หยุดเวลาทั้งระบบ ไม่เสีย HP ไม่เสีย Streak และหยุดนับถอยหลังรอบสอบภาษา (ไม่สามารถเปิดได้ขณะติด Critical HP Lock)
-          </p>
-          <button onclick="toggleVacationMode()" id="btn-inn-vacation" class="rpg-btn rpg-btn-purple w-full touch-target text-xs">
-            เปิด Vacation Mode
-          </button>
+          <div id="wardrobe-cosmetics" class="space-y-3.5 text-left"></div>
         </div>
       </section>
     </main>
@@ -582,8 +583,8 @@
         <span id="bnav-box-badge" class="hidden absolute top-0.5 right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-rose-600 border border-rose-200 text-white text-[9px] font-extrabold flex items-center justify-center tabular-nums shadow">2</span>
       </button>
 
-      <!-- 4. ตลาด: Medieval Market Stall -->
-      <button onclick="switchMainTab('rewards')" id="bnav-rewards" class="bnav-btn stone-slot touch-target rounded-xl py-1 flex flex-col items-center justify-center gap-0.5 transition relative">
+      <!-- 4. เมือง (ตลาด + โรงเตี๊ยม): Medieval Market & Inn -->
+      <button onclick="switchMainTab('town')" id="bnav-town" class="bnav-btn stone-slot touch-target rounded-xl py-1 flex flex-col items-center justify-center gap-0.5 transition relative">
         <svg viewBox="0 0 32 32" class="w-6 h-6 drop-shadow">
           <rect x="6" y="14" width="20" height="13" fill="#45240c" stroke="#291507" stroke-width="1.2"/>
           <rect x="8" y="15" width="16" height="6" fill="#1e293b"/>
@@ -591,7 +592,7 @@
           <path d="M10 6 L9 14 H14 L14 6 Z M18 6 L18 14 H23 L22 6 Z" fill="#fef3c7"/>
           <rect x="6" y="21" width="20" height="3" fill="#b47b43"/>
         </svg>
-        <span class="text-[10px] font-bold">ตลาด</span>
+        <span class="text-[10px] font-bold">เมือง</span>
         <span id="bnav-lock-badge" class="hidden absolute top-0.5 right-1.5">
           <svg viewBox="0 0 20 20" class="w-4 h-4 drop-shadow">
             <rect x="4" y="9" width="12" height="9" rx="2" fill="#ef4444" stroke="#fca5a5" stroke-width="1.2"/>
@@ -600,15 +601,15 @@
         </span>
       </button>
 
-      <!-- 5. โรงเตี๊ยม: Glowing Adventure Camp Tent -->
-      <button onclick="switchMainTab('inn')" id="bnav-inn" class="bnav-btn stone-slot touch-target rounded-xl py-1 flex flex-col items-center justify-center gap-0.5 transition">
-        <svg viewBox="0 0 32 32" class="w-6 h-6 drop-shadow-[0_0_5px_rgba(251,191,36,0.65)]">
-          <polygon points="16,5 4,26 28,26" fill="#a16207" stroke="#451a03" stroke-width="1.3"/>
-          <polygon points="16,5 10,26 22,26" fill="#d97706"/>
-          <polygon points="16,14 12,26 20,26" fill="#fef08a"/>
-          <line x1="16" y1="3" x2="16" y2="7" stroke="#fef08a" stroke-width="1.5"/>
+      <!-- 5. อวาตาร์: Golden Knight Crest Shield -->
+      <button onclick="switchMainTab('avatar')" id="bnav-avatar" class="bnav-btn stone-slot touch-target rounded-xl py-1 flex flex-col items-center justify-center gap-0.5 transition">
+        <svg viewBox="0 0 32 32" class="w-6 h-6 drop-shadow-[0_0_5px_rgba(250,204,21,0.7)]">
+          <defs><linearGradient id="shieldG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fde047"/><stop offset="55%" stop-color="#b45309"/><stop offset="100%" stop-color="#451a03"/></linearGradient></defs>
+          <path d="M16 4 L26 8 V16 C26 22 21.5 26.5 16 29 C10.5 26.5 6 22 6 16 V8 Z" fill="url(#shieldG)" stroke="#fef08a" stroke-width="1.4"/>
+          <circle cx="16" cy="13" r="3" fill="#fef3c7"/>
+          <path d="M11 21 C11.5 18 13.5 17 16 17 C18.5 17 20.5 18 21 21" fill="none" stroke="#fef3c7" stroke-width="2" stroke-linecap="round"/>
         </svg>
-        <span class="text-[10px] font-bold">โรงเตี๊ยม</span>
+        <span class="text-[10px] font-bold">อวาตาร์</span>
       </button>
     </nav>
   </div>
@@ -1098,6 +1099,14 @@
         <div id="lb-rewards" class="grid grid-cols-3 gap-2"></div>
         <button onclick="closeSheet('lootbox-modal')" class="w-full touch-target rounded-xl bg-amber-500/20 border border-amber-400/50 text-amber-200 font-bold text-xs">เก็บเข้าคลังทั้งหมด</button>
       </div>
+    </div>
+  </div>
+
+  <!-- ==================== SHEET 7B: RPG ITEM INSPECTOR MODAL ==================== -->
+  <div id="item-inspector-modal" class="hidden fixed inset-0 z-[65] bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="sheet-enter guild-panel w-full max-w-[440px] max-h-[85dvh] rounded-t-3xl sm:rounded-3xl p-4 space-y-3.5 border-t border-amber-400/55 overflow-y-auto relative">
+      <button onclick="closeSheet('item-inspector-modal')" class="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white text-xs font-bold">✕</button>
+      <div id="item-inspector-body" class="space-y-3.5 pr-1"></div>
     </div>
   </div>
 

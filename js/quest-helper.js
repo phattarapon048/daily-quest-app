@@ -66,8 +66,8 @@ const QUEST_CATEGORIES = {
     quickModifiers: ['1 ชิ้น', '30 นาที', 'ร่างไอเดีย 3 ข้อ', 'วันละ 1 หน้า']
   },
   general: {
-    id: 'general', name: 'ทั่วไป', icon: '📌',
-    badgeClass: 'bg-slate-800/90 text-slate-200 border-slate-500/50',
+    id: 'general', name: 'ไม่ทราบ', icon: '❓',
+    badgeClass: 'bg-slate-800/90 text-slate-300 border-slate-500/60',
     keywords: [],
     quickModifiers: ['15 นาที', 'ให้เสร็จวันนี้', 'เริ่มทำ 5 นาทีแรก']
   }
@@ -288,6 +288,14 @@ function validateQuestInput(title, selectedCat) {
     };
   }
 
+  // If no category keywords matched at all and selected is 'general' (ไม่ทราบ), warn about 50% EXP/Gold penalty
+  if (!detected.category && (!selectedCat || selectedCat === 'general')) {
+    return {
+      level: 'unknown',
+      msg: `ระบบไม่ทราบว่า "${clean}" คือกิจกรรมหมวดใด — หากบันทึกในหมวด ❓ ไม่ทราบ จะไม่ได้ Stat และได้ EXP/Gold เหลือ 50% (ลองขยายความใส่คำกริยา หรือเลือกหมวดที่ตรง / กด 💡 ช่วยคิดคำ)`
+    };
+  }
+
   return { level: 'ok', detected };
 }
 
@@ -406,8 +414,8 @@ function updateQuestHelperUI(forceShuffle = false) {
       detectBadgeEl.textContent = `✨ ตรวจพบ: ${m.icon} ${m.name}`;
       detectBadgeEl.className = 'text-[10px] font-bold text-emerald-300';
     } else if (title.trim()) {
-      detectBadgeEl.textContent = '📌 หมวดทั่วไป (เลือกเองได้)';
-      detectBadgeEl.className = 'text-[10px] text-slate-400';
+      detectBadgeEl.textContent = qeSelectedCategory === 'general' ? '❓ ไม่ทราบ (EXP/Gold 50%, 0 Stat)' : `เลือกหมวดเอง: ${getCategoryMeta(qeSelectedCategory).icon} ${getCategoryMeta(qeSelectedCategory).name}`;
+      detectBadgeEl.className = qeSelectedCategory === 'general' ? 'text-[10px] font-bold text-amber-300' : 'text-[10px] text-sky-300 font-bold';
     } else {
       detectBadgeEl.textContent = 'พิมพ์ชื่อเควสต์ ระบบจะเดาหมวดให้อัตโนมัติ';
       detectBadgeEl.className = 'text-[10px] text-slate-400';
@@ -443,6 +451,13 @@ function updateQuestHelperUI(forceShuffle = false) {
           <button type="button" onclick="acceptSuggestedCategory('${sug.id}')" class="rpg-btn rpg-btn-emerald rpg-btn-xs flex-1">เปลี่ยนเป็น ${sug.icon} ${sug.name}</button>
           <button type="button" onclick="confirmMismatchOverride()" class="rpg-btn rpg-btn-slate rpg-btn-xs">ยืนยันหมวดเดิม</button>
         </div>
+      `;
+    } else if (validation.level === 'unknown') {
+      guardBoxEl.classList.remove('hidden');
+      guardBoxEl.className = 'p-2.5 rounded-xl bg-slate-900/90 border border-amber-500/45 text-[10px] text-amber-200/95 space-y-1.5';
+      guardBoxEl.innerHTML = `
+        <div class="font-bold text-amber-300">❓ หมวดไม่ทราบ (ได้รางวัลลดลง 50% &amp; ไม่ได้ Stat)</div>
+        <div class="text-slate-300 leading-relaxed">${escapeHtml(validation.msg)}</div>
       `;
     } else {
       guardBoxEl.classList.add('hidden');

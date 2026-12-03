@@ -32,8 +32,9 @@ body {
   }
 }
 
-/* Sticky Armored Top Hero HUD */
+/* Sticky Armored Top Hero HUD (Safe Area aware for iPhone Dynamic Island / Notch) */
 .armored-hud {
+  padding-top: calc(env(safe-area-inset-top, 0px) + 10px) !important;
   background:
     linear-gradient(180deg, #222a3a 0%, #141925 65%, #0f131d 100%);
   border-bottom: 2px solid #967238;
@@ -299,14 +300,42 @@ body {
   box-shadow: 0 1px 0 #78350f, 0 0 14px rgba(245, 158, 11, 0.3);
 }
 
-/* Carved Stone Bottom Navigation Bar */
+/* Carved Stone Bottom Navigation Bar (Safe Area aware for iPhone Home Indicator) */
 .stone-nav {
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 8px) !important;
   background:
     linear-gradient(180deg, #2b2a33 0%, #191a22 50%, #101117 100%);
   border-top: 2px solid #8f6b35;
   box-shadow:
     0 -10px 28px rgba(0, 0, 0, 0.85),
     inset 0 1px 0 rgba(254, 240, 138, 0.22);
+}
+
+/* RPG Inventory Grid Slot */
+.inv-bag-slot {
+  background: radial-gradient(circle at 50% 35%, rgba(36, 44, 64, 0.85), rgba(13, 17, 26, 0.96));
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.85), 0 2px 6px rgba(0, 0, 0, 0.55);
+  transition: transform 0.1s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.inv-bag-slot:active { transform: scale(0.95); }
+
+/* Full-Screen LDOE Zone Arena & Force-Landscape 90° Mode (for Portrait-Locked iPhones) */
+.zone-arena-shell {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  background: #090d16;
+}
+.zone-arena-shell.zone-force-landscape {
+  width: 100dvh;
+  height: 100vw;
+  top: 50%;
+  left: 50%;
+  right: auto;
+  bottom: auto;
+  transform: translate(-50%, -50%) rotate(90deg);
 }
 .stone-slot {
   background: linear-gradient(180deg, #262938 0%, #151722 100%);
